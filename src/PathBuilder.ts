@@ -6,6 +6,14 @@ import FSLogger from './logger';
 
 const logger = FSLogger.get('PathBuilder');
 
+function safeSegment(value: unknown): string {
+  const segment = String(value);
+  if (!segment || segment === '.' || segment === '..' || /[\\/\0]/.test(segment)) {
+    throw new Error('Invalid filesystem path segment');
+  }
+  return segment;
+}
+
 export interface PathBuilderConfig {
   globalDirectory: string;
   directoryPaths: string[];
@@ -31,6 +39,8 @@ export class PathBuilder {
    * Example: /data/myapp/user/uuid-123.json
    */
   buildPath(key: PriKey<any> | ComKey<any, any, any, any, any, any>): string {
+    safeSegment(key.kt);
+    safeSegment(key.pk);
     if (isComKey(key)) {
       return this.buildComKeyPath(key as ComKey<any, any, any, any, any, any>);
     }
@@ -56,6 +66,8 @@ export class PathBuilder {
     // Build path through location hierarchy
     if (key.loc) {
       for (const location of key.loc) {
+        safeSegment(location.kt);
+        safeSegment(location.lk);
         const locIndex = this.kta.indexOf(String(location.kt));
         if (locIndex !== -1 && this.directoryPaths[locIndex]) {
           currentPath = path.join(currentPath, this.directoryPaths[locIndex], String(location.lk));
@@ -80,6 +92,7 @@ export class PathBuilder {
    * Example: /data/myapp/user
    */
   buildDirectory(kt: string, index: number): string {
+    safeSegment(kt);
     const directoryName = this.directoryPaths[index] || kt;
     return path.join(this.globalDirectory, directoryName);
   }
@@ -107,7 +120,7 @@ export class PathBuilder {
     filename: string
   ): string {
     const filesDir = this.buildFilesDirectory(key);
-    return path.join(filesDir, label, filename);
+    return path.join(filesDir, safeSegment(label), safeSegment(filename));
   }
 
   /**
@@ -119,7 +132,7 @@ export class PathBuilder {
     label: string
   ): string {
     const filesDir = this.buildFilesDirectory(key);
-    return path.join(filesDir, label);
+    return path.join(filesDir, safeSegment(label));
   }
 
   /**
@@ -127,9 +140,13 @@ export class PathBuilder {
    * This is a simple implementation - may need enhancement for complex cases
    */
   parsePathToKey(filePath: string): PriKey<any> | ComKey<any, any, any, any, any, any> | null {
+    if (!filePath) return null;
     try {
       // Remove global directory prefix
       const relativePath = path.relative(this.globalDirectory, filePath);
+      if (!relativePath || relativePath === '..' || relativePath.startsWith(`..${path.sep}`) || path.isAbsolute(relativePath)) {
+        return null;
+      }
       const parts = relativePath.split(path.sep);
 
       // Remove .json extension if present
@@ -209,6 +226,8 @@ export class PathBuilder {
 
     // Build path through location hierarchy
     for (const location of locations) {
+      safeSegment(location.kt);
+      safeSegment(location.lk);
       const locIndex = this.kta.indexOf(String(location.kt));
       if (locIndex !== -1 && this.directoryPaths[locIndex]) {
         currentPath = path.join(currentPath, this.directoryPaths[locIndex], String(location.lk));
@@ -227,6 +246,9 @@ export class PathBuilder {
   parseLocationsFromPath(filePath: string): any[] {
     try {
       const relativePath = path.relative(this.globalDirectory, filePath);
+      if (!relativePath || relativePath === '..' || relativePath.startsWith(`..${path.sep}`) || path.isAbsolute(relativePath)) {
+        return [];
+      }
       const parts = relativePath.split(path.sep);
       const locations: any[] = [];
 
