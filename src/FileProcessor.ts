@@ -75,7 +75,8 @@ export class FileProcessor {
       return false;
     }
 
-    if ((typeof item.pk !== 'string' || item.pk.length === 0) && typeof item.pk !== 'number') {
+    if ((typeof item.pk !== 'string' || item.pk.length === 0) &&
+      (typeof item.pk !== 'number' || !Number.isFinite(item.pk))) {
       logger.warning('Item missing or invalid pk', { item });
       return false;
     }
