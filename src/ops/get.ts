@@ -4,7 +4,7 @@ import { PathBuilder } from '../PathBuilder.js';
 import { FileProcessor } from '../FileProcessor.js';
 import { Options } from '../Options.js';
 import FSLogger from '../logger.js';
-import { assertKey, withIdentity } from '../identity.js';
+import { assertKey, withStoredIdentity } from '../identity.js';
 
 const logger = FSLogger.get('ops', 'get');
 
@@ -61,7 +61,7 @@ export async function get<
       throw new Error(`Failed to deserialize filesystem item at ${path}`);
     }
 
-    return withIdentity(item, key);
+    return withStoredIdentity(item, key, coordinate.kta);
   } catch (error) {
     logger.error('Error getting item', { key, error });
     throw error;

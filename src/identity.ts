@@ -39,6 +39,36 @@ export function assertIdentity(item: any, key: Key): void {
   if (typeof item.key !== 'undefined' && !isDeepStrictEqual(item.key, key)) throw new IdentityConflictError();
 }
 
+/** Match a path string only to the exact string representation of a stored number. */
+function pathValueMatches(requested: unknown, stored: unknown): boolean {
+  return isDeepStrictEqual(requested, stored) ||
+    (typeof requested === 'string' && typeof stored === 'number' && Number.isFinite(stored) && requested === String(stored));
+}
+
+/** Resolve a read against persisted identity without changing its representation. */
+export function withStoredIdentity<T>(item: T, requested: Key, kta: readonly string[]): T {
+  const value = item as any;
+  const stored: Key = value.key ?? {
+    kt: value.kt ?? requested.kt,
+    pk: value.pk ?? requested.pk,
+    ...(typeof value.loc !== 'undefined' ? { loc: value.loc } :
+      typeof requested.loc !== 'undefined' ? { loc: requested.loc } : {})
+  };
+  assertKey(stored, kta);
+  assertIdentity(value, stored);
+  if (stored.kt !== requested.kt || !pathValueMatches(requested.pk, stored.pk)) throw new IdentityConflictError();
+  const actualLocations = stored.loc as any[] | undefined;
+  const requestedLocations = requested.loc as any[] | undefined;
+  if (actualLocations || requestedLocations) {
+    if (!actualLocations || !requestedLocations || actualLocations.length !== requestedLocations.length) throw new IdentityConflictError();
+    for (let i = 0; i < actualLocations.length; i++) {
+      if (actualLocations[i].kt !== requestedLocations[i].kt ||
+          !pathValueMatches(requestedLocations[i].lk, actualLocations[i].lk)) throw new IdentityConflictError();
+    }
+  }
+  return withIdentity(item, stored);
+}
+
 /** Return canonical identity alongside legacy fields; never mutate the source object. */
 export function withIdentity<T>(item: T, key: Key): T {
   assertIdentity(item, key);

@@ -85,6 +85,8 @@ export async function update<
       throw new Error(`Item not found for update: ${key.kt}/${key.pk}`);
     }
 
+    const storedKey = existing.key;
+
     // Map core UpdateOptions to internal mergeStrategy
     const internalOptions = mapUpdateOptions(updateOptions);
     const mergeStrategy = internalOptions.mergeStrategy!;
@@ -121,9 +123,9 @@ export async function update<
         // Replace - use new data but preserve key fields
         updatedItem = {
           ...updateData,
-          kt: key.kt,
-          pk: key.pk,
-          ...('loc' in key ? { loc: key.loc } : {})
+          kt: storedKey.kt,
+          pk: storedKey.pk,
+          ...('loc' in storedKey ? { loc: storedKey.loc } : {})
         } as unknown as V;
         break;
 
@@ -132,7 +134,7 @@ export async function update<
     }
 
     // Ensure key fields are preserved
-    updatedItem = withIdentity(updatedItem, key);
+    updatedItem = withIdentity(updatedItem, storedKey);
 
     // Serialize updated item
     const content = fileProcessor.serialize(updatedItem);
