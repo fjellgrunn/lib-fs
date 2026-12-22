@@ -5,6 +5,7 @@ import { DirectoryManager } from '../DirectoryManager.js';
 import FSLogger from '../logger.js';
 import * as fs from 'fs/promises';
 import * as path from 'path';
+import { assertLocations, IdentityConflictError, withStoredIdentity } from '../identity.js';
 
 const logger = FSLogger.get('ops', 'all');
 
@@ -31,6 +32,7 @@ export async function all<
   logger.default('all', { query, locations, allOptions });
 
   try {
+    assertLocations(locations, coordinate.kta);
     // Determine directory path from coordinate and locations
     let directoryPath: string;
     
@@ -48,8 +50,8 @@ export async function all<
     
     logger.default('Directory path', { directoryPath, locations });
 
-    // List all JSON files in directory
-    const files = await directoryManager.listFiles(directoryPath, '.json');
+    // Match the configured storage suffix; extensionless keys may contain dots.
+    const files = await directoryManager.listFiles(directoryPath, pathBuilder.getStorageExtension());
     logger.default('Found files', { count: files.length });
 
     // Read and deserialize all files in parallel
@@ -57,8 +59,12 @@ export async function all<
       try {
         const content = await fs.readFile(filePath, 'utf-8');
         const item = fileProcessor.deserialize<V>(content, coordinate as any);
-        return item;
+        if (!item) return null;
+        const key = { kt: coordinate.kta[0], pk: item.pk, ...(locations && locations.length ? { loc: locations } : {}) };
+        if (path.resolve(pathBuilder.buildPath(key as any)) !== path.resolve(filePath)) throw new IdentityConflictError();
+        return withStoredIdentity(item, key, coordinate.kta);
       } catch (error) {
+        if (error instanceof IdentityConflictError) throw error;
         logger.error('Failed to read/deserialize file', { filePath, error });
         return null;
       }

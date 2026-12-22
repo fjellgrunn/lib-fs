@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { create } from '../../src/ops/create';
 import { get } from '../../src/ops/get';
+import { remove } from '../../src/ops/remove';
+import { upsert } from '../../src/ops/upsert';
 import { PathBuilder } from '../../src/PathBuilder';
 import { FileProcessor } from '../../src/FileProcessor';
 import { DirectoryManager } from '../../src/DirectoryManager';
@@ -48,6 +50,63 @@ describe('create operation', () => {
 
   afterEach(async () => {
     await fs.rm(testDir, { recursive: true, force: true });
+  });
+
+  it('round-trips zero identity and rejects conflicting data without overwriting', async () => {
+    const key = { kt: 'test', pk: 0 } as any;
+    const created = await create<TestItem, 'test'>({ pk: 0, name: 'Zero' } as any, undefined, pathBuilder, fileProcessor, directoryManager, coordinate, options);
+    expect(created.key).toEqual(key);
+    expect((await get<TestItem, 'test'>(key, pathBuilder, fileProcessor, coordinate, options))?.key).toEqual(key);
+    const filename = pathBuilder.buildPath(key);
+    const before = await fs.readFile(filename, 'utf-8');
+    await expect(create<TestItem, 'test'>({ pk: 1 } as any, { key }, pathBuilder, fileProcessor, directoryManager, coordinate, options)).rejects.toThrow('identity conflicts');
+    expect(await fs.readFile(filename, 'utf-8')).toBe(before);
+  });
+
+  it('uses canonical-key-only input and protects duplicate and aliased paths', async () => {
+    const key = { kt: 'test', pk: 0 } as any;
+    const created = await create<TestItem, 'test'>({ key, name: 'original' } as any, undefined, pathBuilder, fileProcessor, directoryManager, coordinate, options);
+    expect(created.key).toEqual(key);
+    const filename = pathBuilder.buildPath(key);
+    const before = await fs.readFile(filename, 'utf-8');
+    for (const pk of [0, '0']) {
+      await expect(create<TestItem, 'test'>({ pk, name: 'overwrite' } as any, undefined, pathBuilder, fileProcessor, directoryManager, coordinate, options)).rejects.toMatchObject({ code: 'EEXIST' });
+      expect(await fs.readFile(filename, 'utf-8')).toBe(before);
+    }
+  });
+
+  it('returns a legacy key without changing stored bytes', async () => {
+    const key = { kt: 'test', pk: 'legacy' } as const;
+    const filename = pathBuilder.buildPath(key);
+    await fs.mkdir(path.dirname(filename), { recursive: true });
+    const legacy = '{ "kt": "test", "pk": "legacy", "name": "old" }';
+    await fs.writeFile(filename, legacy);
+    const reopened = await get<TestItem, 'test'>(key, pathBuilder, fileProcessor, coordinate, options);
+    expect(reopened?.key).toEqual(key);
+    expect(await fs.readFile(filename, 'utf-8')).toBe(legacy);
+  });
+
+  it('preserves unreadable records on upsert and remove', async () => {
+    const key = { kt: 'test', pk: 'broken' } as const;
+    const filename = pathBuilder.buildPath(key);
+    await fs.mkdir(path.dirname(filename), { recursive: true });
+    const original = '{ malformed';
+    await fs.writeFile(filename, original);
+    await expect(upsert<TestItem, 'test'>(key, { name: 'new' } as any, undefined, undefined, pathBuilder, fileProcessor, directoryManager, coordinate, options)).rejects.toThrow('deserialize');
+    expect(await fs.readFile(filename, 'utf-8')).toBe(original);
+    await expect(remove<TestItem, 'test'>(key, pathBuilder, fileProcessor, coordinate, options)).rejects.toThrow('deserialize');
+    expect(await fs.readFile(filename, 'utf-8')).toBe(original);
+  });
+
+  it('does not create an undefined filename for a key without pk', async () => {
+    await expect(create<TestItem, 'test'>({ key: { kt: 'test' } } as any, undefined, pathBuilder, fileProcessor, directoryManager, coordinate, options)).rejects.toThrow();
+    expect(await fs.readdir(testDir)).toEqual([]);
+  });
+
+  it('rejects nonfinite primary keys before serialization', async () => {
+    for (const pk of [NaN, Infinity, -Infinity]) {
+      await expect(create<TestItem, 'test'>({ pk } as any, undefined, pathBuilder, fileProcessor, directoryManager, coordinate, options)).rejects.toThrow('identity conflicts');
+    }
   });
 
   it('should create a new item', async () => {

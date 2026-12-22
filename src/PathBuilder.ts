@@ -7,6 +7,9 @@ import FSLogger from './logger.js';
 const logger = FSLogger.get('PathBuilder');
 
 function safeSegment(value: unknown): string {
+  if (typeof value !== 'string' && (typeof value !== 'number' || !Number.isFinite(value))) {
+    throw new Error('Invalid filesystem path segment');
+  }
   const segment = String(value);
   if (!segment || segment === '.' || segment === '..' || /[\\/\0]/.test(segment)) {
     throw new Error('Invalid filesystem path segment');
@@ -32,6 +35,11 @@ export class PathBuilder {
     this.directoryPaths = config.directoryPaths;
     this.kta = config.kta || [];
     this.useJsonExtension = config.useJsonExtension ?? true;
+  }
+
+  /** The filename suffix used for item storage, if configured. */
+  getStorageExtension(): string {
+    return this.useJsonExtension ? '.json' : '';
   }
 
   /**
@@ -149,9 +157,9 @@ export class PathBuilder {
       }
       const parts = relativePath.split(path.sep);
 
-      // Remove .json extension if present
+      // Strip the storage suffix only when this builder adds it.
       let lastPart = parts[parts.length - 1];
-      if (lastPart.endsWith('.json')) {
+      if (this.useJsonExtension && lastPart.endsWith('.json')) {
         lastPart = lastPart.slice(0, -5);
       }
 

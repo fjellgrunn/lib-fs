@@ -71,10 +71,10 @@ describe('Operations - Coverage Completion', () => {
     let receivedParams: any;
     let receivedLocations: any;
 
-    const definition = createDefinition<TestItem, 'test', never, never, never, never, never>(
-      ['test'],
+    const definition = createDefinition<any, 'test', 'parent', never, never, never, never>(
+      ['test', 'parent'],
       [],
-      ['tests'],
+      ['tests', 'parents'],
       testDir,
       {
         finders: {
@@ -89,10 +89,10 @@ describe('Operations - Coverage Completion', () => {
 
     const operations = createOperations(definition);
 
-    await operations.find('withBoth', { test: 'param' }, [{ kt: 'test', lk: 'loc-1' }]);
+    await operations.find('withBoth', { test: 'param' }, [{ kt: 'parent', lk: 'loc-1' }]);
 
     expect(receivedParams).toEqual({ test: 'param' });
-    expect(receivedLocations).toEqual([{ kt: 'test', lk: 'loc-1' }]);
+    expect(receivedLocations).toEqual([{ kt: 'parent', lk: 'loc-1' }]);
   });
 });
 

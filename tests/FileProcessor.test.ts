@@ -150,14 +150,18 @@ describe('FileProcessor', () => {
       expect(processor.validateItemStructure(item)).toBe(false);
     });
 
-    it('should reject item with non-string pk', () => {
+    it('accepts finite numeric keys including zero', () => {
       const processor = new FileProcessor();
-      const item = {
-        kt: 'test',
-        pk: 123,
-      } as any;
+      for (const pk of [0, 123, -1, 1.5]) {
+        expect(processor.validateItemStructure({ kt: 'test', pk } as any)).toBe(true);
+      }
+    });
 
-      expect(processor.validateItemStructure(item)).toBe(false);
+    it('rejects nonfinite numeric keys and unsupported key types', () => {
+      const processor = new FileProcessor();
+      for (const pk of [NaN, Infinity, -Infinity, '', null, true, {}]) {
+        expect(processor.validateItemStructure({ kt: 'test', pk } as any)).toBe(false);
+      }
     });
   });
 

@@ -42,8 +42,8 @@ describe('one operation - Advanced Coverage', () => {
 
   it('should handle query with existing limit=1', async () => {
     await fs.mkdir(path.join(testDir, 'tests'), { recursive: true });
-    await fs.writeFile(path.join(testDir, 'tests', 'item1.json'), JSON.stringify({ kt: 'test', pk: 'item-1', name: 'Item 1' }));
-    await fs.writeFile(path.join(testDir, 'tests', 'item2.json'), JSON.stringify({ kt: 'test', pk: 'item-2', name: 'Item 2' }));
+    await fs.writeFile(pathBuilder.buildPath({ kt: 'test', pk: 'item-1' }), JSON.stringify({ kt: 'test', pk: 'item-1', name: 'Item 1' }));
+    await fs.writeFile(pathBuilder.buildPath({ kt: 'test', pk: 'item-2' }), JSON.stringify({ kt: 'test', pk: 'item-2', name: 'Item 2' }));
 
     const item = await one<TestItem, 'test'>(
       { limit: 1 }, // Already has limit
@@ -79,9 +79,9 @@ describe('one operation - Advanced Coverage', () => {
 
   it('should work with complex query combining filter, sort, offset', async () => {
     await fs.mkdir(path.join(testDir, 'tests'), { recursive: true });
-    await fs.writeFile(path.join(testDir, 'tests', 'item1.json'), JSON.stringify({ kt: 'test', pk: 'item-1', name: 'Alpha', value: 1 }));
-    await fs.writeFile(path.join(testDir, 'tests', 'item2.json'), JSON.stringify({ kt: 'test', pk: 'item-2', name: 'Beta', value: 2 }));
-    await fs.writeFile(path.join(testDir, 'tests', 'item3.json'), JSON.stringify({ kt: 'test', pk: 'item-3', name: 'Gamma', value: 3 }));
+    await fs.writeFile(pathBuilder.buildPath({ kt: 'test', pk: 'item-1' }), JSON.stringify({ kt: 'test', pk: 'item-1', name: 'Alpha', value: 1 }));
+    await fs.writeFile(pathBuilder.buildPath({ kt: 'test', pk: 'item-2' }), JSON.stringify({ kt: 'test', pk: 'item-2', name: 'Beta', value: 2 }));
+    await fs.writeFile(pathBuilder.buildPath({ kt: 'test', pk: 'item-3' }), JSON.stringify({ kt: 'test', pk: 'item-3', name: 'Gamma', value: 3 }));
 
     const item = await one<TestItem, 'test'>(
       {
