@@ -7,7 +7,9 @@ import FSLogger from './logger.js';
 const logger = FSLogger.get('PathBuilder');
 
 function safeSegment(value: unknown): string {
-  if (value === null || typeof value === 'undefined') throw new Error('Invalid filesystem path segment');
+  if (typeof value !== 'string' && (typeof value !== 'number' || !Number.isFinite(value))) {
+    throw new Error('Invalid filesystem path segment');
+  }
   const segment = String(value);
   if (!segment || segment === '.' || segment === '..' || /[\\/\0]/.test(segment)) {
     throw new Error('Invalid filesystem path segment');
