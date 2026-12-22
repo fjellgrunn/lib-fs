@@ -149,9 +149,9 @@ export class PathBuilder {
       }
       const parts = relativePath.split(path.sep);
 
-      // Remove .json extension if present
+      // Strip the storage suffix only when this builder adds it.
       let lastPart = parts[parts.length - 1];
-      if (lastPart.endsWith('.json')) {
+      if (this.useJsonExtension && lastPart.endsWith('.json')) {
         lastPart = lastPart.slice(0, -5);
       }
 
