@@ -2,8 +2,8 @@ import { Coordinate, Item, ItemTypeArray } from '@fjell/types';
 import { createCoordinate } from '@fjell/core';
 import * as Library from '@fjell/lib';
 import * as path from 'path';
-import { Options } from './Options';
-import FSLogger from './logger';
+import { Options } from './Options.js';
+import FSLogger from './logger.js';
 
 const logger = FSLogger.get('Definition');
 

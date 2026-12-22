@@ -1,10 +1,10 @@
 import * as fs from 'fs/promises';
 import { ComKey, Coordinate, Item, PriKey } from '@fjell/types';
-import { PathBuilder } from '../PathBuilder';
-import { FileProcessor } from '../FileProcessor';
-import FSLogger from '../logger';
-import { get } from './get';
-import { Options } from '../Options';
+import { PathBuilder } from '../PathBuilder.js';
+import { FileProcessor } from '../FileProcessor.js';
+import FSLogger from '../logger.js';
+import { get } from './get.js';
+import { Options } from '../Options.js';
 
 const logger = FSLogger.get('ops', 'remove');
 

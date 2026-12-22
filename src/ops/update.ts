@@ -1,11 +1,11 @@
 import * as fs from 'fs/promises';
 import { ComKey, Coordinate, UpdateOptions as CoreUpdateOptions, Item, PriKey } from '@fjell/types';
-import { PathBuilder } from '../PathBuilder';
-import { FileProcessor } from '../FileProcessor';
-import { DirectoryManager } from '../DirectoryManager';
-import { Options } from '../Options';
-import FSLogger from '../logger';
-import { get } from './get';
+import { PathBuilder } from '../PathBuilder.js';
+import { FileProcessor } from '../FileProcessor.js';
+import { DirectoryManager } from '../DirectoryManager.js';
+import { Options } from '../Options.js';
+import FSLogger from '../logger.js';
+import { get } from './get.js';
 import deepmerge from 'deepmerge';
 
 const logger = FSLogger.get('ops', 'update');

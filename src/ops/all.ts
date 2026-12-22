@@ -1,8 +1,8 @@
 import { AllOperationResult, AllOptions, Coordinate, Item, ItemQuery, LocKeyArray } from '@fjell/types';
-import { PathBuilder } from '../PathBuilder';
-import { FileProcessor } from '../FileProcessor';
-import { DirectoryManager } from '../DirectoryManager';
-import FSLogger from '../logger';
+import { PathBuilder } from '../PathBuilder.js';
+import { FileProcessor } from '../FileProcessor.js';
+import { DirectoryManager } from '../DirectoryManager.js';
+import FSLogger from '../logger.js';
 import * as fs from 'fs/promises';
 import * as path from 'path';
 

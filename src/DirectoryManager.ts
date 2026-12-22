@@ -1,6 +1,6 @@
 import * as fs from 'fs/promises';
 import * as path from 'path';
-import FSLogger from './logger';
+import FSLogger from './logger.js';
 
 const logger = FSLogger.get('DirectoryManager');
 

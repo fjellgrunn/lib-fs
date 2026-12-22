@@ -1,9 +1,9 @@
 import * as fs from 'fs/promises';
 import { ComKey, Coordinate, Item, PriKey } from '@fjell/types';
-import { PathBuilder } from '../PathBuilder';
-import { FileProcessor } from '../FileProcessor';
-import { Options } from '../Options';
-import FSLogger from '../logger';
+import { PathBuilder } from '../PathBuilder.js';
+import { FileProcessor } from '../FileProcessor.js';
+import { Options } from '../Options.js';
+import FSLogger from '../logger.js';
 
 const logger = FSLogger.get('ops', 'get');
 

@@ -1,10 +1,10 @@
 import * as Library from '@fjell/lib';
 import { Coordinate, Item, ItemTypeArray } from '@fjell/types';
 import { Registry } from '@fjell/lib';
-import { Options } from './Options';
-import { createDefinition } from './Definition';
-import { createOperations } from './Operations';
-import FSLogger from './logger';
+import { Options } from './Options.js';
+import { createDefinition } from './Definition.js';
+import { createOperations } from './Operations.js';
+import FSLogger from './logger.js';
 
 const logger = FSLogger.get('FilesystemLibrary');
 
