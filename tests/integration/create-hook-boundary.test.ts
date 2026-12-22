@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { stat } from 'node:fs/promises';
+import { mkdtemp, rm, stat } from 'node:fs/promises';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { createPrimaryFilesystemLibrary } from '../../src/primary/FilesystemLibrary';
 import { createContainedFilesystemLibrary } from '../../src/contained/FilesystemLibrary';
 
@@ -23,6 +25,45 @@ describe('public create hook boundary', () => {
     if (kind === 'primary') {
       await expect(create({ name: 'generated key' })).rejects.toThrow();
       expect(hook).toHaveBeenCalledTimes(2);
+    }
+  });
+  it('rejects a key corrupted by preCreate before filesystem writes', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'fs-hook-mutated-'));
+    try {
+      const hook = vi.fn(async (item: any) => ({ ...item, key: { kt: 'person', pk: '' } }));
+      const library = createPrimaryFilesystemLibrary('person', 'people', dir, { hooks: { preCreate: hook } } as any);
+      await expect((library.operations.create as any)({ key: { kt: 'person', pk: 'a' } })).rejects.toThrow();
+      expect(hook).toHaveBeenCalledOnce();
+      await expect(stat(join(dir, 'people'))).rejects.toMatchObject({ code: 'ENOENT' });
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+  it('rejects flat and conflicting identities before a real hook and allows real creates', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'fs-hook-'));
+    try {
+      const hook = vi.fn(async (item: any) => { await stat(dir); return item; });
+      const library = createPrimaryFilesystemLibrary('person', 'people', dir, { hooks: { preCreate: hook } } as any);
+      const create = library.operations.create as any;
+      const key = { kt: 'person', pk: 'a' };
+      for (const [item, options] of [
+        [{ pk: null }, undefined], [{ pk: '' }, undefined], [{ pk: Infinity }, undefined],
+        [{ kt: 'wrong' }, undefined], [{ loc: [{ kt: 'parent', lk: 1 }] }, undefined],
+        [{ key, pk: 'other' }, undefined], [{ key }, { key: { kt: 'person', pk: 'other' } }],
+        [{ key }, { locations: [{ kt: 'parent', lk: 1 }] }]
+      ]) {
+        await expect(create(item, options)).rejects.toThrow();
+        expect(hook).not.toHaveBeenCalled();
+      }
+      const result = await create({ key, name: 'valid' });
+      expect(result.key).toEqual(key);
+      expect(hook).toHaveBeenCalledTimes(1);
+      expect((await library.operations.get(key as any) as any)?.name).toBe('valid');
+      const generated = await create({ name: 'generated' });
+      expect(generated.key.pk).toBeTruthy();
+      expect(hook).toHaveBeenCalledTimes(2);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
     }
   });
 });

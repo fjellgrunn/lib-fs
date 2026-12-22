@@ -7,7 +7,8 @@ import { DirectoryManager } from './DirectoryManager.js';
 import * as ops from './ops/index.js';
 import FSLogger from './logger.js';
 import { Registry } from '@fjell/lib';
-import { assertKey, assertLocations } from './identity.js';
+import { assertIdentity, assertKey, assertLocations, IdentityConflictError, validIdentifier } from './identity.js';
+import { isDeepStrictEqual } from 'node:util';
 
 const logger = FSLogger.get('Operations');
 
@@ -219,6 +220,19 @@ export const createOperations = <
     if (typeof item?.key !== 'undefined') assertKey(item.key, coordinate.kta);
     if (typeof createOptions?.key !== 'undefined') assertKey(createOptions.key, coordinate.kta);
     if (typeof createOptions?.locations !== 'undefined') assertLocations(createOptions.locations, coordinate.kta);
+    if (typeof item?.kt !== 'undefined' && item.kt !== coordinate.kta[0]) throw new IdentityConflictError();
+    if (typeof item?.pk !== 'undefined' && !validIdentifier(item.pk)) throw new IdentityConflictError();
+    if (typeof item?.loc !== 'undefined') assertLocations(item.loc, coordinate.kta);
+    if (item?.key) assertIdentity(item, item.key);
+    if (createOptions?.key) {
+      assertIdentity(item, createOptions.key);
+      if (item?.key && !isDeepStrictEqual(item.key, createOptions.key)) throw new IdentityConflictError();
+    }
+    const key = createOptions?.key ?? item?.key;
+    if (key && typeof createOptions?.locations !== 'undefined' &&
+        !isDeepStrictEqual(createOptions.locations, key.loc ?? [])) throw new IdentityConflictError();
+    if (typeof item?.loc !== 'undefined' && typeof createOptions?.locations !== 'undefined' &&
+        !isDeepStrictEqual(item.loc, createOptions.locations)) throw new IdentityConflictError();
     return create(item, createOptions);
   };
   const find = wrapped.find;

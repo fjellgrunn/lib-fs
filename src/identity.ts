@@ -19,7 +19,7 @@ export function assertLocations(locations: unknown, kta: readonly string[]): voi
   }
 }
 
-function validIdentifier(value: unknown): boolean {
+export function validIdentifier(value: unknown): boolean {
   return (typeof value === 'string' && value.length > 0) ||
     (typeof value === 'number' && Number.isFinite(value));
 }
