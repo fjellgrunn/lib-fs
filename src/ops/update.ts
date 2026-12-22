@@ -60,7 +60,9 @@ export async function update<
   try {
     // Legacy updates treated top-level kt/pk as path-authoritative. Keep that
     // compatibility without accepting conflicting nested key or parent identity.
-    const { kt: _legacyKt, pk: _legacyPk, ...updateData } = item as any;
+    const updateData = { ...item } as any;
+    delete updateData.kt;
+    delete updateData.pk;
     assertIdentity(updateData, key);
     // Get existing item
     const existing = await get<V, S, L1, L2, L3, L4, L5>(

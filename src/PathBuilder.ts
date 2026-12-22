@@ -35,8 +35,8 @@ export class PathBuilder {
   }
 
   /** The filename suffix used for item storage, if configured. */
-  getStorageExtension(): string | undefined {
-    return this.useJsonExtension ? '.json' : undefined;
+  getStorageExtension(): string {
+    return this.useJsonExtension ? '.json' : '';
   }
 
   /**
