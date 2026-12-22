@@ -95,7 +95,8 @@ describe('get operation', () => {
     
     const filePath = pathBuilder.buildPath(key);
     await directoryManager.ensureNestedDirectories(filePath);
-    await fs.writeFile(filePath, JSON.stringify(item), 'utf-8');
+    const originalBytes = JSON.stringify(item, null, 2);
+    await fs.writeFile(filePath, originalBytes, 'utf-8');
 
     const result = await get<TestItem, 'test'>(
       key,
@@ -105,7 +106,8 @@ describe('get operation', () => {
       options
     );
 
-    expect(result).toEqual(item);
+    expect(result).toEqual({ ...item, key });
+    expect(await fs.readFile(filePath, 'utf-8')).toBe(originalBytes);
   });
 
   it('should return null for invalid JSON', async () => {

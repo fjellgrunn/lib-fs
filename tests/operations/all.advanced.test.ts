@@ -67,10 +67,19 @@ describe('all operation - Advanced Coverage', () => {
     expect(result.metadata.total).toBe(1);
   });
 
+  it('rejects a filename and stored identity mismatch without changing bytes', async () => {
+    const file = pathBuilder.buildPath({ kt: 'test', pk: 'on-disk' });
+    const bytes = JSON.stringify({ kt: 'test', pk: 'different', name: 'bad' });
+    await fs.mkdir(path.dirname(file), { recursive: true });
+    await fs.writeFile(file, bytes);
+    await expect(all(undefined, undefined, pathBuilder, fileProcessor, directoryManager, coordinate)).rejects.toThrow('identity conflicts');
+    expect(await fs.readFile(file, 'utf8')).toBe(bytes);
+  });
+
   it('should handle empty query object', async () => {
     await fs.mkdir(path.join(testDir, 'tests'), { recursive: true });
     await fs.writeFile(
-      path.join(testDir, 'tests', 'item.json'),
+      pathBuilder.buildPath({ kt: 'test', pk: 'item-1' }),
       JSON.stringify({ kt: 'test', pk: 'item-1', name: 'Test' })
     );
 
@@ -89,8 +98,8 @@ describe('all operation - Advanced Coverage', () => {
 
   it('should apply offset of 0 (should not skip anything)', async () => {
     await fs.mkdir(path.join(testDir, 'tests'), { recursive: true });
-    await fs.writeFile(path.join(testDir, 'tests', 'item1.json'), JSON.stringify({ kt: 'test', pk: 'item-1', name: 'Item 1' }));
-    await fs.writeFile(path.join(testDir, 'tests', 'item2.json'), JSON.stringify({ kt: 'test', pk: 'item-2', name: 'Item 2' }));
+    await fs.writeFile(pathBuilder.buildPath({ kt: 'test', pk: 'item-1' }), JSON.stringify({ kt: 'test', pk: 'item-1', name: 'Item 1' }));
+    await fs.writeFile(pathBuilder.buildPath({ kt: 'test', pk: 'item-2' }), JSON.stringify({ kt: 'test', pk: 'item-2', name: 'Item 2' }));
 
     const result = await all<TestItem, 'test'>(
       { offset: 0 },
@@ -107,7 +116,7 @@ describe('all operation - Advanced Coverage', () => {
 
   it('should apply limit of 0 (should return empty)', async () => {
     await fs.mkdir(path.join(testDir, 'tests'), { recursive: true });
-    await fs.writeFile(path.join(testDir, 'tests', 'item1.json'), JSON.stringify({ kt: 'test', pk: 'item-1', name: 'Item 1' }));
+    await fs.writeFile(pathBuilder.buildPath({ kt: 'test', pk: 'item-1' }), JSON.stringify({ kt: 'test', pk: 'item-1', name: 'Item 1' }));
 
     const result = await all<TestItem, 'test'>(
       { limit: 0 },
@@ -124,9 +133,9 @@ describe('all operation - Advanced Coverage', () => {
 
   it('should handle query with only offset (no limit)', async () => {
     await fs.mkdir(path.join(testDir, 'tests'), { recursive: true });
-    await fs.writeFile(path.join(testDir, 'tests', 'item1.json'), JSON.stringify({ kt: 'test', pk: 'item-1', name: 'Item 1', value: 1 }));
-    await fs.writeFile(path.join(testDir, 'tests', 'item2.json'), JSON.stringify({ kt: 'test', pk: 'item-2', name: 'Item 2', value: 2 }));
-    await fs.writeFile(path.join(testDir, 'tests', 'item3.json'), JSON.stringify({ kt: 'test', pk: 'item-3', name: 'Item 3', value: 3 }));
+    await fs.writeFile(pathBuilder.buildPath({ kt: 'test', pk: 'item-1' }), JSON.stringify({ kt: 'test', pk: 'item-1', name: 'Item 1', value: 1 }));
+    await fs.writeFile(pathBuilder.buildPath({ kt: 'test', pk: 'item-2' }), JSON.stringify({ kt: 'test', pk: 'item-2', name: 'Item 2', value: 2 }));
+    await fs.writeFile(pathBuilder.buildPath({ kt: 'test', pk: 'item-3' }), JSON.stringify({ kt: 'test', pk: 'item-3', name: 'Item 3', value: 3 }));
 
     const result = await all<TestItem, 'test'>(
       { offset: 1 },
@@ -143,9 +152,9 @@ describe('all operation - Advanced Coverage', () => {
 
   it('should handle query with only limit (no offset)', async () => {
     await fs.mkdir(path.join(testDir, 'tests'), { recursive: true });
-    await fs.writeFile(path.join(testDir, 'tests', 'item1.json'), JSON.stringify({ kt: 'test', pk: 'item-1', name: 'Item 1' }));
-    await fs.writeFile(path.join(testDir, 'tests', 'item2.json'), JSON.stringify({ kt: 'test', pk: 'item-2', name: 'Item 2' }));
-    await fs.writeFile(path.join(testDir, 'tests', 'item3.json'), JSON.stringify({ kt: 'test', pk: 'item-3', name: 'Item 3' }));
+    await fs.writeFile(pathBuilder.buildPath({ kt: 'test', pk: 'item-1' }), JSON.stringify({ kt: 'test', pk: 'item-1', name: 'Item 1' }));
+    await fs.writeFile(pathBuilder.buildPath({ kt: 'test', pk: 'item-2' }), JSON.stringify({ kt: 'test', pk: 'item-2', name: 'Item 2' }));
+    await fs.writeFile(pathBuilder.buildPath({ kt: 'test', pk: 'item-3' }), JSON.stringify({ kt: 'test', pk: 'item-3', name: 'Item 3' }));
 
     const result = await all<TestItem, 'test'>(
       { limit: 2 },
@@ -162,9 +171,9 @@ describe('all operation - Advanced Coverage', () => {
 
   it('should handle query with custom filter and sort together', async () => {
     await fs.mkdir(path.join(testDir, 'tests'), { recursive: true });
-    await fs.writeFile(path.join(testDir, 'tests', 'item1.json'), JSON.stringify({ kt: 'test', pk: 'item-1', name: 'Alpha', value: 3 }));
-    await fs.writeFile(path.join(testDir, 'tests', 'item2.json'), JSON.stringify({ kt: 'test', pk: 'item-2', name: 'Beta', value: 1 }));
-    await fs.writeFile(path.join(testDir, 'tests', 'item3.json'), JSON.stringify({ kt: 'test', pk: 'item-3', name: 'Gamma', value: 2 }));
+    await fs.writeFile(pathBuilder.buildPath({ kt: 'test', pk: 'item-1' }), JSON.stringify({ kt: 'test', pk: 'item-1', name: 'Alpha', value: 3 }));
+    await fs.writeFile(pathBuilder.buildPath({ kt: 'test', pk: 'item-2' }), JSON.stringify({ kt: 'test', pk: 'item-2', name: 'Beta', value: 1 }));
+    await fs.writeFile(pathBuilder.buildPath({ kt: 'test', pk: 'item-3' }), JSON.stringify({ kt: 'test', pk: 'item-3', name: 'Gamma', value: 2 }));
 
     const result = await all<TestItem, 'test'>(
       {
@@ -201,7 +210,7 @@ describe('all operation - Advanced Coverage', () => {
 
   it('should filter out files without .json extension when filter applied', async () => {
     await fs.mkdir(path.join(testDir, 'tests'), { recursive: true });
-    await fs.writeFile(path.join(testDir, 'tests', 'item.json'), JSON.stringify({ kt: 'test', pk: 'item-1', name: 'JSON' }));
+    await fs.writeFile(pathBuilder.buildPath({ kt: 'test', pk: 'item-1' }), JSON.stringify({ kt: 'test', pk: 'item-1', name: 'JSON' }));
     await fs.writeFile(path.join(testDir, 'tests', 'other.txt'), 'not json');
 
     const result = await all<TestItem, 'test'>(
