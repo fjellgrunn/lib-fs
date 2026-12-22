@@ -7,7 +7,7 @@ import { DirectoryManager } from './DirectoryManager.js';
 import * as ops from './ops/index.js';
 import FSLogger from './logger.js';
 import { Registry } from '@fjell/lib';
-import { assertCreateIdentity, assertKey, assertLocations } from './identity.js';
+import { assertCreateIdentity, assertKey, assertLocations, assertUpdateIdentity } from './identity.js';
 
 const logger = FSLogger.get('Operations');
 
@@ -80,6 +80,7 @@ export const createOperations = <
       item: Partial<Item<S, L1, L2, L3, L4, L5>>,
       updateOptions?: ops.UpdateOptions
     ) => {
+      assertUpdateIdentity(key, item, coordinate.kta);
       return ops.update<V, S, L1, L2, L3, L4, L5>(
         key,
         item,
@@ -218,6 +219,11 @@ export const createOperations = <
   wrapped.create = async (item: any, createOptions?: any) => {
     assertCreateIdentity(item, createOptions, coordinate.kta);
     return create(item, createOptions);
+  };
+  const update = wrapped.update;
+  wrapped.update = async (key: any, item: any, updateOptions?: any) => {
+    assertUpdateIdentity(key, item, coordinate.kta);
+    return update(key, item, updateOptions);
   };
   const remove = wrapped.remove;
   wrapped.remove = async (key: any) => {

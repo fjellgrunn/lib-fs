@@ -59,6 +59,16 @@ export function assertCreateIdentity(item: any, options: any, kta: readonly stri
       !isDeepStrictEqual(item.loc, options.locations)) throw new IdentityConflictError();
 }
 
+/** Validate update identity on both sides of the library hook boundary. */
+export function assertUpdateIdentity(key: any, item: any, kta: readonly string[]): void {
+  assertKey(key, kta);
+  const updateData = { ...item };
+  // Historic updates take flat primary identity from the path, not the payload.
+  delete updateData.kt;
+  delete updateData.pk;
+  withStoredIdentity(updateData, key, kta);
+}
+
 /** Match a path string only to the exact string representation of a stored number. */
 function pathValueMatches(requested: unknown, stored: unknown): boolean {
   return isDeepStrictEqual(requested, stored) ||
