@@ -39,6 +39,26 @@ export function assertIdentity(item: any, key: Key): void {
   if (typeof item.key !== 'undefined' && !isDeepStrictEqual(item.key, key)) throw new IdentityConflictError();
 }
 
+/** Validate caller and hook-provided create identity before filesystem access. */
+export function assertCreateIdentity(item: any, options: any, kta: readonly string[]): void {
+  if (typeof item?.key !== 'undefined') assertKey(item.key, kta);
+  if (typeof options?.key !== 'undefined') assertKey(options.key, kta);
+  if (typeof options?.locations !== 'undefined') assertLocations(options.locations, kta);
+  if (typeof item?.kt !== 'undefined' && item.kt !== kta[0]) throw new IdentityConflictError();
+  if (typeof item?.pk !== 'undefined' && !validIdentifier(item.pk)) throw new IdentityConflictError();
+  if (typeof item?.loc !== 'undefined') assertLocations(item.loc, kta);
+  if (item?.key) assertIdentity(item, item.key);
+  if (options?.key) {
+    assertIdentity(item, options.key);
+    if (item?.key && !isDeepStrictEqual(item.key, options.key)) throw new IdentityConflictError();
+  }
+  const key = options?.key ?? item?.key;
+  if (key && typeof options?.locations !== 'undefined' &&
+      !isDeepStrictEqual(options.locations, key.loc ?? [])) throw new IdentityConflictError();
+  if (typeof item?.loc !== 'undefined' && typeof options?.locations !== 'undefined' &&
+      !isDeepStrictEqual(item.loc, options.locations)) throw new IdentityConflictError();
+}
+
 /** Match a path string only to the exact string representation of a stored number. */
 function pathValueMatches(requested: unknown, stored: unknown): boolean {
   return isDeepStrictEqual(requested, stored) ||

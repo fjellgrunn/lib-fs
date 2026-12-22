@@ -6,7 +6,7 @@ import { DirectoryManager } from '../DirectoryManager.js';
 import { Options } from '../Options.js';
 import FSLogger from '../logger.js';
 import { v4 as uuidv4 } from 'uuid';
-import { assertKey, assertLocations, IdentityConflictError, withIdentity } from '../identity.js';
+import { assertCreateIdentity, assertKey, assertLocations, IdentityConflictError, withIdentity } from '../identity.js';
 import { isDeepStrictEqual } from 'node:util';
 
 const logger = FSLogger.get('ops', 'create');
@@ -46,6 +46,7 @@ export async function create<
   logger.default('create', { item, createOptions });
 
   try {
+    assertCreateIdentity(item, createOptions, coordinate.kta);
     // Generate key if not provided
     let key: PriKey<S> | ComKey<S, L1, L2, L3, L4, L5>;
     

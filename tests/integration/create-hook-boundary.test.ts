@@ -6,6 +6,25 @@ import { createPrimaryFilesystemLibrary } from '../../src/primary/FilesystemLibr
 import { createContainedFilesystemLibrary } from '../../src/contained/FilesystemLibrary';
 
 describe('public create hook boundary', () => {
+  it('creates a contained numeric identity and revalidates a hook mutation', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'fs-contained-hook-'));
+    try {
+      let corrupt = false;
+      const hook = vi.fn(async (item: any) => corrupt ? { ...item, kt: 'wrong' } : item);
+      const library = createContainedFilesystemLibrary(['person', 'parent'], ['people', 'parents'], dir,
+        { hooks: { preCreate: hook } } as any);
+      const key = { kt: 'person', pk: 0, loc: [{ kt: 'parent', lk: 0 }] };
+      const create = library.operations.create as any;
+      expect((await create({ key, name: 'valid' })).key).toEqual(key);
+      expect((await library.operations.get(key as any) as any)?.name).toBe('valid');
+      corrupt = true;
+      await expect(create({ key: { ...key, pk: 1 } })).rejects.toThrow();
+      expect(hook).toHaveBeenCalledTimes(2);
+      expect(await library.operations.get({ ...key, pk: 1 } as any)).toBeNull();
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
   it.each(['primary', 'contained'] as const)('%s validates supplied key before preCreate', async (kind) => {
     const stop = new Error('hook reached');
     const hook = vi.fn(async () => { await stat(process.cwd()); throw stop; });
