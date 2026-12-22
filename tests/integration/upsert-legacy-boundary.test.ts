@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createPrimaryFilesystemLibrary } from '../../src/primary/FilesystemLibrary';
@@ -20,10 +20,18 @@ describe('upsert legacy identity', () => {
       expect(result.key).toEqual(key);
       expect(result.name).toBe('updated');
       expect((await operations.get(key)).name).toBe('updated');
-      await expect(operations.upsert({ ...key, pk: 1 }, { kt: 'wrong', pk: 2 }, loc)).rejects.toThrow();
-      expect(await operations.get({ ...key, pk: 1 })).toBeNull();
+      const file = kind === 'primary' ? join(dir, 'people', '0.json') : join(dir, 'parents', '0', 'people', '0.json');
+      const legacy = JSON.parse(await readFile(file, 'utf8'));
+      delete legacy.key;
+      await writeFile(file, JSON.stringify(legacy));
+      const recovered = await operations.upsert(key, { kt: 'wrong', pk: 'wrong', name: 'recovered' }, loc);
+      expect(recovered.key).toEqual(key);
+      expect((await operations.get(key)).name).toBe('recovered');
+      const created = await operations.upsert({ ...key, pk: 1 }, { kt: 'wrong', pk: 2, name: 'created' }, loc);
+      expect(created.key).toEqual({ ...key, pk: 1 });
+      expect((await operations.get({ ...key, pk: 1 })).name).toBe('created');
       await expect(operations.upsert(key, { key: { ...key, pk: 2 } }, loc)).rejects.toThrow();
-      expect((await operations.get(key)).name).toBe('updated');
+      expect((await operations.get(key)).name).toBe('recovered');
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

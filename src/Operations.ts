@@ -234,7 +234,11 @@ export const createOperations = <
   const upsert = wrapped.upsert;
   wrapped.upsert = async (key: any, item: any, locations?: any, updateOptions?: any) => {
     assertUpsertIdentity(key, item, locations, coordinate.kta);
-    return upsert(key, item, locations, updateOptions);
+    // An explicit key owns legacy flat identity on both create and update paths.
+    const payload = { ...item };
+    delete payload.kt;
+    delete payload.pk;
+    return upsert(key, payload, locations, updateOptions);
   };
   const all = wrapped.all;
   wrapped.all = async (query?: any, locations?: any, allOptions?: any) => {
