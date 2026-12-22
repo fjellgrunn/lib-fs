@@ -32,6 +32,12 @@ describe('upsert legacy identity', () => {
       expect((await operations.get({ ...key, pk: 1 })).name).toBe('created');
       await expect(operations.upsert(key, { key: { ...key, pk: 2 } }, loc)).rejects.toThrow();
       expect((await operations.get(key)).name).toBe('recovered');
+      const conflicting = JSON.parse(await readFile(file, 'utf8'));
+      conflicting.key.pk = 999;
+      const bytes = JSON.stringify(conflicting);
+      await writeFile(file, bytes);
+      await expect(operations.upsert(key, { name: 'must not overwrite' }, loc)).rejects.toThrow();
+      expect(await readFile(file, 'utf8')).toBe(bytes);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
