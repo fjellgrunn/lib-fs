@@ -45,7 +45,7 @@ interface User {
 const userLib = createPrimaryFilesystemLibrary<User, 'user'>(
   'user',
   'users',
-  { globalDirectory: './data' }
+  './data'
 );
 
 // Create a user
