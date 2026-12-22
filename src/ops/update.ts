@@ -7,7 +7,7 @@ import { Options } from '../Options.js';
 import FSLogger from '../logger.js';
 import { get } from './get.js';
 import deepmerge from 'deepmerge';
-import { assertIdentity, withIdentity } from '../identity.js';
+import { assertIdentity, withIdentity, withStoredIdentity } from '../identity.js';
 
 const logger = FSLogger.get('ops', 'update');
 
@@ -63,7 +63,9 @@ export async function update<
     const updateData = { ...item } as any;
     delete updateData.kt;
     delete updateData.pk;
-    assertIdentity(updateData, key);
+    // Permit only canonical string paths to address numeric payload identities;
+    // resolve against the actual stored identity before any write below.
+    withStoredIdentity(updateData, key, coordinate.kta);
     // Get existing item
     const existing = await get<V, S, L1, L2, L3, L4, L5>(
       key,
@@ -86,6 +88,7 @@ export async function update<
     }
 
     const storedKey = existing.key;
+    assertIdentity(updateData, storedKey);
 
     // Map core UpdateOptions to internal mergeStrategy
     const internalOptions = mapUpdateOptions(updateOptions);

@@ -45,6 +45,19 @@ describe('numeric persisted identity', () => {
     expect(item).toMatchObject({ ...stored, key: stored, name: 'after' });
     expect(JSON.parse(await fs.readFile(file, 'utf8'))).toMatchObject({ ...stored, key: stored, name: 'after' });
   });
+  it.each(['deep', 'shallow', 'replace'] as const)('accepts returned numeric nested identity on %s update', async (mergeStrategy) => {
+    const { file } = await write({ ...stored, key: stored, name: 'before' });
+    const item = await update(requested as any, { key: stored, loc: stored.loc, name: 'after' } as any,
+      { mergeStrategy } as any, builder, processor, directories, coordinate, options);
+    expect(item).toMatchObject({ ...stored, key: stored, name: 'after' });
+    expect(JSON.parse(await fs.readFile(file, 'utf8'))).toMatchObject({ ...stored, key: stored, name: 'after' });
+  });
+  it('rejects nested string identity when stored identity is numeric', async () => {
+    const { file, bytes } = await write({ ...stored, key: stored, name: 'before' });
+    await expect(update(requested as any, { key: requested, name: 'after' } as any, undefined,
+      builder, processor, directories, coordinate, options)).rejects.toThrow();
+    expect(await fs.readFile(file, 'utf8')).toBe(bytes);
+  });
   it('lists a numeric parent through its canonical string path without changing identity', async () => {
     const { file, bytes } = await write({ ...stored, key: stored, name: 'before' });
     const { all } = await import('../../src/ops/all');

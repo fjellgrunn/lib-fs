@@ -153,7 +153,6 @@ export const createOperations = <
 
     // Find operations - execute user-defined finders
     find: async (finder: string, params: any = {}, locations?: any, findOptions?: any) => {
-      assertLocations(locations, coordinate.kta);
       if (!options.finders || !options.finders[finder]) {
         const availableFinders = options.finders ? Object.keys(options.finders) : [];
         logger.error('Finder not found', {
@@ -181,7 +180,6 @@ export const createOperations = <
     },
 
     findOne: async (finder: string, params: any = {}, locations?: any) => {
-      assertLocations(locations, coordinate.kta);
       if (!options.finders || !options.finders[finder]) {
         const availableFinders = options.finders ? Object.keys(options.finders) : [];
         logger.error('Finder not found', {
@@ -215,5 +213,16 @@ export const createOperations = <
   };
 
   // Wrap with hooks, validation, and extended operations using @fjell/lib wrapper
-  return Library.wrapOperations(implOps as any, options, coordinate, _registry || ({} as Registry));
+  const wrapped = Library.wrapOperations(implOps as any, options, coordinate, _registry || ({} as Registry));
+  const find = wrapped.find;
+  const findOne = wrapped.findOne;
+  wrapped.find = async (finder: any, params?: any, locations?: any, findOptions?: any) => {
+    if (typeof locations !== 'undefined') assertLocations(locations, coordinate.kta);
+    return find(finder, params, locations, findOptions);
+  };
+  wrapped.findOne = async (finder: any, params?: any, locations?: any) => {
+    if (typeof locations !== 'undefined') assertLocations(locations, coordinate.kta);
+    return findOne(finder, params, locations);
+  };
+  return wrapped;
 };
