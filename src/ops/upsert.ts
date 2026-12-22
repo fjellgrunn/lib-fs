@@ -1,5 +1,5 @@
 import { ComKey, Coordinate, Item, LocKeyArray, PriKey, UpdateOptions } from '@fjell/types';
-import { NotFoundError } from '@fjell/core';
+
 import { PathBuilder } from '../PathBuilder.js';
 import { FileProcessor } from '../FileProcessor.js';
 import { DirectoryManager } from '../DirectoryManager.js';
@@ -35,35 +35,10 @@ export async function upsert<
 ): Promise<V> {
   logger.default('upsert', { key, item, locations, updateOptions });
 
-  let existing: V | null = null;
-
-  try {
-    // Try to get existing item
-    logger.default('Retrieving item by key', { key });
-    existing = await get<V, S, L1, L2, L3, L4, L5>(
-      key,
-      pathBuilder,
-      fileProcessor,
-      coordinate,
-      fsOptions
-    );
-  } catch (error: any) {
-    // Check if this is a NotFoundError (preserved by core wrapper)
-    // Check both instanceof and error code to handle cases where
-    // module duplication might break instanceof checks
-    const isNotFound = error instanceof NotFoundError ||
-      error?.name === 'NotFoundError' ||
-      error?.errorInfo?.code === 'NOT_FOUND';
-
-    if (isNotFound) {
-      // If it's a "not found" error, existing stays null and we create below
-      logger.default('Item not found, will create', { key, errorType: error?.name, errorCode: error?.errorInfo?.code });
-    } else {
-      // Re-throw other errors (connection issues, permissions, etc.)
-      logger.error('Error getting item during upsert', { key, error: error?.message, name: error?.name, code: error?.errorInfo?.code });
-      throw error;
-    }
-  }
+  // Only a genuine ENOENT from the strict read is treated as absence.
+  const existing = await get<V, S, L1, L2, L3, L4, L5>(
+    key, pathBuilder, fileProcessor, coordinate, fsOptions, true
+  );
 
   if (existing) {
     // Item exists - update with provided merge strategy

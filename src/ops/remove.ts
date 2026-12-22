@@ -35,7 +35,8 @@ export async function remove<
       pathBuilder,
       fileProcessor,
       coordinate,
-      options
+      options,
+      true
     );
 
     // Build path

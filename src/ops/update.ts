@@ -70,7 +70,8 @@ export async function update<
       pathBuilder,
       fileProcessor,
       coordinate,
-      fsOptions
+      fsOptions,
+      true
     );
 
     if (!existing) {

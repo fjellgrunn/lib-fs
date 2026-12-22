@@ -5,7 +5,7 @@ import { DirectoryManager } from '../DirectoryManager.js';
 import FSLogger from '../logger.js';
 import * as fs from 'fs/promises';
 import * as path from 'path';
-import { withIdentity, IdentityConflictError } from '../identity.js';
+import { IdentityConflictError, withIdentity } from '../identity.js';
 
 const logger = FSLogger.get('ops', 'all');
 
