@@ -98,6 +98,11 @@ describe('create operation', () => {
     expect(await fs.readFile(filename, 'utf-8')).toBe(original);
   });
 
+  it('does not create an undefined filename for a key without pk', async () => {
+    await expect(create<TestItem, 'test'>({ key: { kt: 'test' } } as any, undefined, pathBuilder, fileProcessor, directoryManager, coordinate, options)).rejects.toThrow();
+    expect(await fs.readdir(testDir)).toEqual([]);
+  });
+
   it('rejects nonfinite primary keys before serialization', async () => {
     for (const pk of [NaN, Infinity, -Infinity]) {
       await expect(create<TestItem, 'test'>({ pk } as any, undefined, pathBuilder, fileProcessor, directoryManager, coordinate, options)).rejects.toThrow('identity conflicts');

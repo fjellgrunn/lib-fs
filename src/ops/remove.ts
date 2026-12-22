@@ -39,6 +39,8 @@ export async function remove<
       true
     );
 
+    if (!existing) throw new Error(`Item not found for removal: ${key.kt}/${key.pk}`);
+
     // Build path
     const path = pathBuilder.buildPath(key);
 
