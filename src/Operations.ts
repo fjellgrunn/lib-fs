@@ -7,6 +7,7 @@ import { DirectoryManager } from './DirectoryManager.js';
 import * as ops from './ops/index.js';
 import FSLogger from './logger.js';
 import { Registry } from '@fjell/lib';
+import { assertLocations } from './identity.js';
 
 const logger = FSLogger.get('Operations');
 
@@ -152,6 +153,7 @@ export const createOperations = <
 
     // Find operations - execute user-defined finders
     find: async (finder: string, params: any = {}, locations?: any, findOptions?: any) => {
+      assertLocations(locations, coordinate.kta);
       if (!options.finders || !options.finders[finder]) {
         const availableFinders = options.finders ? Object.keys(options.finders) : [];
         logger.error('Finder not found', {
@@ -179,6 +181,7 @@ export const createOperations = <
     },
 
     findOne: async (finder: string, params: any = {}, locations?: any) => {
+      assertLocations(locations, coordinate.kta);
       if (!options.finders || !options.finders[finder]) {
         const availableFinders = options.finders ? Object.keys(options.finders) : [];
         logger.error('Finder not found', {
