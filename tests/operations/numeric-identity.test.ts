@@ -20,7 +20,7 @@ describe('numeric persisted identity', () => {
   const requested = { kt: 'child', pk: '0', loc: [{ kt: 'parent', lk: '0' }] };
   beforeEach(async () => {
     dir = await fs.mkdtemp(path.join(os.tmpdir(), 'numeric-identity-'));
-    builder = new PathBuilder({ globalDirectory: dir, directoryPaths: ['children'], useJsonExtension: true });
+    builder = new PathBuilder({ globalDirectory: dir, directoryPaths: ['children', 'parents'], kta: ['child', 'parent'], useJsonExtension: true });
     processor = new FileProcessor();
     directories = new DirectoryManager(dir);
     options = { globalDirectory: dir, encoding: 'utf-8', autoCreateDirectories: true };
@@ -44,6 +44,14 @@ describe('numeric persisted identity', () => {
       builder, processor, directories, coordinate, options);
     expect(item).toMatchObject({ ...stored, key: stored, name: 'after' });
     expect(JSON.parse(await fs.readFile(file, 'utf8'))).toMatchObject({ ...stored, key: stored, name: 'after' });
+  });
+  it('lists a numeric parent through its canonical string path without changing identity', async () => {
+    const { file, bytes } = await write({ ...stored, key: stored, name: 'before' });
+    const { all } = await import('../../src/ops/all');
+    const result = await all({}, requested.loc as any, builder, processor, directories, coordinate);
+    expect(result.items).toHaveLength(1);
+    expect(result.items[0]).toMatchObject({ ...stored, key: stored, name: 'before' });
+    expect(await fs.readFile(file, 'utf8')).toBe(bytes);
   });
   it('rejects contradictory nested identity without changing bytes', async () => {
     const { file, bytes } = await write({ ...stored, key: { ...stored, pk: '00' }, name: 'before' });
