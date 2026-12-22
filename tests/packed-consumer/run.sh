@@ -12,5 +12,6 @@ cp tests/packed-consumer/crud.mjs "$tmp/consumer/crud.mjs"
 cd "$tmp/consumer"
 npm init -y >/dev/null
 npm install --ignore-scripts --no-audit --no-fund "$archive"
-node crud.mjs | tee "$tmp/output"
+timeout 15s node crud.mjs | tee "$tmp/output"
 grep -Fx 'PACKED_FS_CRUD_COMPLETE' "$tmp/output"
+npm audit --omit=dev --audit-level=info
