@@ -6,7 +6,7 @@ import { DirectoryManager } from '../DirectoryManager.js';
 import { Options } from '../Options.js';
 import FSLogger from '../logger.js';
 import { v4 as uuidv4 } from 'uuid';
-import { IdentityConflictError, withIdentity } from '../identity.js';
+import { assertKey, assertLocations, IdentityConflictError, withIdentity } from '../identity.js';
 import { isDeepStrictEqual } from 'node:util';
 
 const logger = FSLogger.get('ops', 'create');
@@ -70,7 +70,8 @@ export async function create<
     }
 
     // Merge item with key data
-    if (key.kt !== coordinate.kta[0]) throw new IdentityConflictError();
+    assertKey(key, coordinate.kta);
+    if (typeof createOptions?.locations !== 'undefined') assertLocations(createOptions.locations, coordinate.kta);
     if (createOptions?.locations && !isDeepStrictEqual(createOptions.locations, 'loc' in key ? key.loc : [])) {
       throw new IdentityConflictError();
     }

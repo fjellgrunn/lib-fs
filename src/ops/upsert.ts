@@ -8,6 +8,8 @@ import FSLogger from '../logger.js';
 import { get } from './get.js';
 import { create, CreateOptions } from './create.js';
 import { update } from './update.js';
+import { assertLocations, IdentityConflictError } from '../identity.js';
+import { isDeepStrictEqual } from 'node:util';
 
 const logger = FSLogger.get('ops', 'upsert');
 
@@ -34,6 +36,11 @@ export async function upsert<
   fsOptions: Options<V, S, L1, L2, L3, L4, L5>
 ): Promise<V> {
   logger.default('upsert', { key, item, locations, updateOptions });
+
+  if (typeof locations !== 'undefined') {
+    assertLocations(locations, coordinate.kta);
+    if (!isDeepStrictEqual(locations, 'loc' in key ? key.loc : [])) throw new IdentityConflictError();
+  }
 
   // Only a genuine ENOENT from the strict read is treated as absence.
   const existing = await get<V, S, L1, L2, L3, L4, L5>(

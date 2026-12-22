@@ -4,7 +4,7 @@ import { PathBuilder } from '../PathBuilder.js';
 import { FileProcessor } from '../FileProcessor.js';
 import { Options } from '../Options.js';
 import FSLogger from '../logger.js';
-import { IdentityConflictError, withIdentity } from '../identity.js';
+import { assertKey, withIdentity } from '../identity.js';
 
 const logger = FSLogger.get('ops', 'get');
 
@@ -30,7 +30,7 @@ export async function get<
   logger.default('get', { key });
 
   try {
-    if (key.kt !== coordinate.kta[0]) throw new IdentityConflictError();
+    assertKey(key, coordinate.kta);
     // Build the file path
     const path = pathBuilder.buildPath(key);
     logger.default('Built path', { path });

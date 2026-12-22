@@ -5,7 +5,7 @@ import { DirectoryManager } from '../DirectoryManager.js';
 import FSLogger from '../logger.js';
 import * as fs from 'fs/promises';
 import * as path from 'path';
-import { IdentityConflictError, withIdentity } from '../identity.js';
+import { assertLocations, IdentityConflictError, withIdentity } from '../identity.js';
 
 const logger = FSLogger.get('ops', 'all');
 
@@ -32,6 +32,7 @@ export async function all<
   logger.default('all', { query, locations, allOptions });
 
   try {
+    assertLocations(locations, coordinate.kta);
     // Determine directory path from coordinate and locations
     let directoryPath: string;
     
