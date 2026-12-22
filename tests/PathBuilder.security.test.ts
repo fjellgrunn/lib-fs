@@ -11,6 +11,15 @@ describe('PathBuilder input boundaries', () => {
     expect(() => builder.buildDirectoryFromLocations([{ kt: 'team', lk: '../outside' }])).toThrow();
   });
 
+  it('rejects malformed identifiers without coercing them to filenames', () => {
+    for (const value of [null, undefined, {}, [], true, NaN, Infinity, -Infinity, '']) {
+      expect(() => builder.buildPath({ kt: 'user', pk: value } as any)).toThrow();
+      expect(() => builder.buildDirectoryFromLocations([{ kt: 'team', lk: value }])).toThrow();
+    }
+    expect(builder.buildPath({ kt: 'user', pk: 0 } as any)).toBe('/data/app/users/0.json');
+    expect(builder.buildDirectoryFromLocations([{ kt: 'team', lk: 0 }])).toBe('/data/app/team/0');
+  });
+
   it('rejects traversal and separators in file labels and filenames', () => {
     expect(() => builder.buildLabelDirectory(key, '../outside')).toThrow();
     expect(() => builder.buildFilePath(key, 'images', '../../outside')).toThrow();

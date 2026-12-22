@@ -6,6 +6,8 @@ import { DirectoryManager } from '../DirectoryManager.js';
 import { Options } from '../Options.js';
 import FSLogger from '../logger.js';
 import { v4 as uuidv4 } from 'uuid';
+import { assertCreateIdentity, assertKey, assertLocations, IdentityConflictError, withIdentity } from '../identity.js';
+import { isDeepStrictEqual } from 'node:util';
 
 const logger = FSLogger.get('ops', 'create');
 
@@ -44,14 +46,15 @@ export async function create<
   logger.default('create', { item, createOptions });
 
   try {
+    assertCreateIdentity(item, createOptions, coordinate.kta);
     // Generate key if not provided
     let key: PriKey<S> | ComKey<S, L1, L2, L3, L4, L5>;
     
-    if (createOptions?.key) {
-      key = createOptions.key;
+    if (createOptions?.key || item.key) {
+      key = (createOptions?.key ?? item.key) as PriKey<S> | ComKey<S, L1, L2, L3, L4, L5>;
     } else {
       // Generate UUID for pk if not provided
-      const pk = (item.pk || uuidv4()) as string | number;
+      const pk = (item.pk ?? uuidv4()) as string | number;
       const kt = coordinate.kta[0] as S;
       
       if (createOptions?.locations && createOptions.locations.length > 0) {
@@ -68,12 +71,12 @@ export async function create<
     }
 
     // Merge item with key data
-    const fullItem = {
-      ...item,
-      kt: key.kt,
-      pk: key.pk,
-      ...('loc' in key ? { loc: key.loc } : {})
-    } as unknown as V;
+    assertKey(key, coordinate.kta);
+    if (typeof createOptions?.locations !== 'undefined') assertLocations(createOptions.locations, coordinate.kta);
+    if (createOptions?.locations && !isDeepStrictEqual(createOptions.locations, 'loc' in key ? key.loc : [])) {
+      throw new IdentityConflictError();
+    }
+    const fullItem = withIdentity(item, key) as V;
 
     // Serialize item
     const content = fileProcessor.serialize(fullItem);
@@ -91,7 +94,8 @@ export async function create<
     // Write to file
     await fs.writeFile(path, content, {
       encoding: fsOptions.encoding || 'utf-8',
-      mode: fsOptions.fileMode || 0o644
+      mode: fsOptions.fileMode || 0o644,
+      flag: 'wx'
     });
 
     logger.default('Created item', { path });

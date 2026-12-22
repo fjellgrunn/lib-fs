@@ -7,6 +7,7 @@ import { Options } from '../Options.js';
 import FSLogger from '../logger.js';
 import { get } from './get.js';
 import deepmerge from 'deepmerge';
+import { assertIdentity, withIdentity, withStoredIdentity } from '../identity.js';
 
 const logger = FSLogger.get('ops', 'update');
 
@@ -57,13 +58,22 @@ export async function update<
   logger.default('update', { key, item, updateOptions });
 
   try {
+    // Legacy updates treated top-level kt/pk as path-authoritative. Keep that
+    // compatibility without accepting conflicting nested key or parent identity.
+    const updateData = { ...item } as any;
+    delete updateData.kt;
+    delete updateData.pk;
+    // Permit only canonical string paths to address numeric payload identities;
+    // resolve against the actual stored identity before any write below.
+    withStoredIdentity(updateData, key, coordinate.kta);
     // Get existing item
     const existing = await get<V, S, L1, L2, L3, L4, L5>(
       key,
       pathBuilder,
       fileProcessor,
       coordinate,
-      fsOptions
+      fsOptions,
+      true
     );
 
     if (!existing) {
@@ -76,6 +86,9 @@ export async function update<
       });
       throw new Error(`Item not found for update: ${key.kt}/${key.pk}`);
     }
+
+    const storedKey = existing.key;
+    assertIdentity(updateData, storedKey);
 
     // Map core UpdateOptions to internal mergeStrategy
     const internalOptions = mapUpdateOptions(updateOptions);
@@ -95,7 +108,7 @@ export async function update<
     switch (mergeStrategy) {
       case 'deep':
         // Deep merge - recursively merge nested objects
-        updatedItem = deepmerge(existing, item, {
+        updatedItem = deepmerge(existing, updateData, {
           // Don't merge arrays, replace them
           arrayMerge: (destinationArray, sourceArray) => sourceArray
         }) as V;
@@ -105,17 +118,17 @@ export async function update<
         // Shallow merge - top-level only
         updatedItem = {
           ...existing,
-          ...item
+          ...updateData
         } as V;
         break;
 
       case 'replace':
         // Replace - use new data but preserve key fields
         updatedItem = {
-          ...item,
-          kt: key.kt,
-          pk: key.pk,
-          ...('loc' in key ? { loc: key.loc } : {})
+          ...updateData,
+          kt: storedKey.kt,
+          pk: storedKey.pk,
+          ...('loc' in storedKey ? { loc: storedKey.loc } : {})
         } as unknown as V;
         break;
 
@@ -124,11 +137,7 @@ export async function update<
     }
 
     // Ensure key fields are preserved
-    (updatedItem as any).kt = key.kt;
-    (updatedItem as any).pk = key.pk;
-    if ('loc' in key) {
-      (updatedItem as any).loc = key.loc;
-    }
+    updatedItem = withIdentity(updatedItem, storedKey);
 
     // Serialize updated item
     const content = fileProcessor.serialize(updatedItem);

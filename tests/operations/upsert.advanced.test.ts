@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { upsert } from '../../src/ops/upsert';
+import { get } from '../../src/ops/get';
+import { remove } from '../../src/ops/remove';
+import { update } from '../../src/ops/update';
 import { PathBuilder } from '../../src/PathBuilder';
 import { FileProcessor } from '../../src/FileProcessor';
 import { DirectoryManager } from '../../src/DirectoryManager';
@@ -46,6 +49,32 @@ describe('upsert operation - Advanced Coverage', () => {
 
   afterEach(async () => {
     await fs.rm(testDir, { recursive: true, force: true });
+  });
+
+  it('preserves malformed records for upsert, update and remove while public get returns null', async () => {
+    const key = { kt: 'test' as const, pk: 'broken' };
+    const file = pathBuilder.buildPath(key);
+    await fs.mkdir(path.dirname(file), { recursive: true });
+    const bytes = '{invalid json';
+    await fs.writeFile(file, bytes);
+    expect(await get(key, pathBuilder, fileProcessor, coordinate, options)).toBeNull();
+    await expect(upsert(key, { name: 'replacement' }, undefined, undefined, pathBuilder,
+      fileProcessor, directoryManager, coordinate, options)).rejects.toThrow();
+    await expect(update(key, { name: 'replacement' }, undefined, pathBuilder,
+      fileProcessor, directoryManager, coordinate, options)).rejects.toThrow();
+    await expect(remove(key, pathBuilder, fileProcessor, coordinate, options)).rejects.toThrow();
+    expect(await fs.readFile(file, 'utf8')).toBe(bytes);
+  });
+
+  it('treats a missing path as absent but rejects a directory at the record path', async () => {
+    const key = { kt: 'test' as const, pk: 'directory' };
+    expect(await get(key, pathBuilder, fileProcessor, coordinate, options, true)).toBeNull();
+    const file = pathBuilder.buildPath(key);
+    await fs.mkdir(file, { recursive: true });
+    await expect(upsert(key, { name: 'replacement' }, undefined, undefined, pathBuilder,
+      fileProcessor, directoryManager, coordinate, options)).rejects.toThrow();
+    await expect(remove(key, pathBuilder, fileProcessor, coordinate, options)).rejects.toThrow();
+    expect((await fs.stat(file)).isDirectory()).toBe(true);
   });
 
   it('should handle upsert with all merge strategies on existing item', async () => {

@@ -1,4 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as getModule from '../../src/ops/get';
 import { create } from '../../src/ops/create';
 import { remove } from '../../src/ops/remove';
 import { get } from '../../src/ops/get';
@@ -145,6 +146,22 @@ describe('remove operation', () => {
     expect(removed?.kt).toBe('test');
     expect(removed?.pk).toBe('return-test');
     expect(removed?.name).toBe('Return Test');
+  });
+
+  it('does not unlink a file appearing after a missing strict read', async () => {
+    const key = { kt: 'test', pk: 'race' } as const;
+    const filename = pathBuilder.buildPath(key);
+    await fs.mkdir(path.dirname(filename), { recursive: true });
+    const spy = vi.spyOn(getModule, 'get').mockImplementationOnce(async () => {
+      await fs.writeFile(filename, 'new data');
+      return null;
+    });
+    try {
+      await expect(remove<TestItem, 'test'>(key, pathBuilder, fileProcessor, coordinate, options)).rejects.toThrow();
+      expect(await fs.readFile(filename, 'utf-8')).toBe('new data');
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it('should throw error when removing non-existent item', async () => {
