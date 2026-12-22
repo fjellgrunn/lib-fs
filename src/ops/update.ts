@@ -7,6 +7,7 @@ import { Options } from '../Options.js';
 import FSLogger from '../logger.js';
 import { get } from './get.js';
 import deepmerge from 'deepmerge';
+import { assertIdentity, withIdentity } from '../identity.js';
 
 const logger = FSLogger.get('ops', 'update');
 
@@ -57,6 +58,7 @@ export async function update<
   logger.default('update', { key, item, updateOptions });
 
   try {
+    assertIdentity(item, key);
     // Get existing item
     const existing = await get<V, S, L1, L2, L3, L4, L5>(
       key,
@@ -124,11 +126,7 @@ export async function update<
     }
 
     // Ensure key fields are preserved
-    (updatedItem as any).kt = key.kt;
-    (updatedItem as any).pk = key.pk;
-    if ('loc' in key) {
-      (updatedItem as any).loc = key.loc;
-    }
+    updatedItem = withIdentity(updatedItem, key);
 
     // Serialize updated item
     const content = fileProcessor.serialize(updatedItem);

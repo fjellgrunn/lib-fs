@@ -6,6 +6,7 @@ import { DirectoryManager } from '../DirectoryManager.js';
 import { Options } from '../Options.js';
 import FSLogger from '../logger.js';
 import { v4 as uuidv4 } from 'uuid';
+import { withIdentity, IdentityConflictError } from '../identity.js';
 
 const logger = FSLogger.get('ops', 'create');
 
@@ -51,7 +52,7 @@ export async function create<
       key = createOptions.key;
     } else {
       // Generate UUID for pk if not provided
-      const pk = (item.pk || uuidv4()) as string | number;
+      const pk = (item.pk ?? uuidv4()) as string | number;
       const kt = coordinate.kta[0] as S;
       
       if (createOptions?.locations && createOptions.locations.length > 0) {
@@ -68,12 +69,11 @@ export async function create<
     }
 
     // Merge item with key data
-    const fullItem = {
-      ...item,
-      kt: key.kt,
-      pk: key.pk,
-      ...('loc' in key ? { loc: key.loc } : {})
-    } as unknown as V;
+    if (key.kt !== coordinate.kta[0]) throw new IdentityConflictError();
+    if (createOptions?.locations && JSON.stringify(createOptions.locations) !== JSON.stringify('loc' in key ? key.loc : [])) {
+      throw new IdentityConflictError();
+    }
+    const fullItem = withIdentity(item, key) as V;
 
     // Serialize item
     const content = fileProcessor.serialize(fullItem);

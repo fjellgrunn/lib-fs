@@ -50,6 +50,28 @@ describe('create operation', () => {
     await fs.rm(testDir, { recursive: true, force: true });
   });
 
+  it('round-trips zero identity and rejects conflicting data without overwriting', async () => {
+    const key = { kt: 'test', pk: 0 } as any;
+    const created = await create<TestItem, 'test'>({ pk: 0, name: 'Zero' } as any, undefined, pathBuilder, fileProcessor, directoryManager, coordinate, options);
+    expect(created.key).toEqual(key);
+    expect((await get<TestItem, 'test'>(key, pathBuilder, fileProcessor, coordinate, options))?.key).toEqual(key);
+    const filename = pathBuilder.buildPath(key);
+    const before = await fs.readFile(filename, 'utf-8');
+    await expect(create<TestItem, 'test'>({ pk: 1 } as any, { key }, pathBuilder, fileProcessor, directoryManager, coordinate, options)).rejects.toThrow('identity conflicts');
+    expect(await fs.readFile(filename, 'utf-8')).toBe(before);
+  });
+
+  it('returns a legacy key without changing stored bytes', async () => {
+    const key = { kt: 'test', pk: 'legacy' } as const;
+    const filename = pathBuilder.buildPath(key);
+    await fs.mkdir(path.dirname(filename), { recursive: true });
+    const legacy = '{ "kt": "test", "pk": "legacy", "name": "old" }';
+    await fs.writeFile(filename, legacy);
+    const reopened = await get<TestItem, 'test'>(key, pathBuilder, fileProcessor, coordinate, options);
+    expect(reopened?.key).toEqual(key);
+    expect(await fs.readFile(filename, 'utf-8')).toBe(legacy);
+  });
+
   it('should create a new item', async () => {
     const item: Partial<TestItem> = {
       name: 'New Item'

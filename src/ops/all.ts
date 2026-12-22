@@ -5,6 +5,7 @@ import { DirectoryManager } from '../DirectoryManager.js';
 import FSLogger from '../logger.js';
 import * as fs from 'fs/promises';
 import * as path from 'path';
+import { withIdentity, IdentityConflictError } from '../identity.js';
 
 const logger = FSLogger.get('ops', 'all');
 
@@ -57,8 +58,12 @@ export async function all<
       try {
         const content = await fs.readFile(filePath, 'utf-8');
         const item = fileProcessor.deserialize<V>(content, coordinate as any);
-        return item;
+        if (!item) return null;
+        const key = { kt: coordinate.kta[0], pk: item.pk, ...(locations && locations.length ? { loc: locations } : {}) };
+        if (path.resolve(pathBuilder.buildPath(key as any)) !== path.resolve(filePath)) throw new IdentityConflictError();
+        return withIdentity(item, key);
       } catch (error) {
+        if (error instanceof IdentityConflictError) throw error;
         logger.error('Failed to read/deserialize file', { filePath, error });
         return null;
       }
