@@ -57,6 +57,17 @@ const user = await userLib.operations.create({
 // File stored at: ./data/users/{uuid}.json
 ```
 
+## Create and upsert migration (5.0 candidate)
+
+`create` is create-only: an existing identity is not overwritten. A duplicate
+fails instead of silently replacing the existing file, including when two
+creates race. Applications that previously used `create` to replace or merge
+an existing item should use `update` for an existing key, or `upsert` when the
+item may be absent. `upsert` reads before writing; it is not an atomic
+compare-and-swap operation, and concurrent callers must handle conflicts.
+Malformed or unreadable existing records are not treated as missing by upsert;
+repair those records rather than expecting upsert to overwrite them.
+
 ## Use Cases
 
 - ✅ Local development and testing

@@ -7,7 +7,7 @@ import { DirectoryManager } from './DirectoryManager.js';
 import * as ops from './ops/index.js';
 import FSLogger from './logger.js';
 import { Registry } from '@fjell/lib';
-import { assertLocations } from './identity.js';
+import { assertKey, assertLocations } from './identity.js';
 
 const logger = FSLogger.get('Operations');
 
@@ -214,6 +214,13 @@ export const createOperations = <
 
   // Wrap with hooks, validation, and extended operations using @fjell/lib wrapper
   const wrapped = Library.wrapOperations(implOps as any, options, coordinate, _registry || ({} as Registry));
+  const create = wrapped.create;
+  wrapped.create = async (item: any, createOptions?: any) => {
+    if (typeof item?.key !== 'undefined') assertKey(item.key, coordinate.kta);
+    if (typeof createOptions?.key !== 'undefined') assertKey(createOptions.key, coordinate.kta);
+    if (typeof createOptions?.locations !== 'undefined') assertLocations(createOptions.locations, coordinate.kta);
+    return create(item, createOptions);
+  };
   const find = wrapped.find;
   const findOne = wrapped.findOne;
   wrapped.find = async (finder: any, params?: any, locations?: any, findOptions?: any) => {
