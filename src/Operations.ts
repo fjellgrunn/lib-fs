@@ -7,7 +7,7 @@ import { DirectoryManager } from './DirectoryManager.js';
 import * as ops from './ops/index.js';
 import FSLogger from './logger.js';
 import { Registry } from '@fjell/lib';
-import { assertCreateIdentity, assertKey, assertLocations, assertUpdateIdentity } from './identity.js';
+import { assertCreateIdentity, assertKey, assertLocations, assertUpdateIdentity, assertUpsertIdentity } from './identity.js';
 
 const logger = FSLogger.get('Operations');
 
@@ -99,6 +99,7 @@ export const createOperations = <
       locations?: LocKeyArray<L1, L2, L3, L4, L5>,
       updateOptions?: ops.UpdateOptions
     ) => {
+      assertUpsertIdentity(key, item, locations, coordinate.kta);
       return ops.upsert<V, S, L1, L2, L3, L4, L5>(
         key,
         item,
@@ -224,6 +225,26 @@ export const createOperations = <
   wrapped.update = async (key: any, item: any, updateOptions?: any) => {
     assertUpdateIdentity(key, item, coordinate.kta);
     return update(key, item, updateOptions);
+  };
+  const get = wrapped.get;
+  wrapped.get = async (key: any) => {
+    assertKey(key, coordinate.kta);
+    return get(key);
+  };
+  const upsert = wrapped.upsert;
+  wrapped.upsert = async (key: any, item: any, locations?: any, updateOptions?: any) => {
+    assertUpsertIdentity(key, item, locations, coordinate.kta);
+    return upsert(key, item, locations, updateOptions);
+  };
+  const all = wrapped.all;
+  wrapped.all = async (query?: any, locations?: any, allOptions?: any) => {
+    if (typeof locations !== 'undefined') assertLocations(locations, coordinate.kta);
+    return all(query, locations, allOptions);
+  };
+  const one = wrapped.one;
+  wrapped.one = async (query?: any, locations?: any) => {
+    if (typeof locations !== 'undefined') assertLocations(locations, coordinate.kta);
+    return one(query, locations);
   };
   const remove = wrapped.remove;
   wrapped.remove = async (key: any) => {

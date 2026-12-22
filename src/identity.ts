@@ -69,6 +69,15 @@ export function assertUpdateIdentity(key: any, item: any, kta: readonly string[]
   withStoredIdentity(updateData, key, kta);
 }
 
+/** Validate update-compatible identity before an upsert can read or invoke hooks. */
+export function assertUpsertIdentity(key: any, item: any, locations: any, kta: readonly string[]): void {
+  assertUpdateIdentity(key, item, kta);
+  if (typeof locations !== 'undefined') {
+    assertLocations(locations, kta);
+    if (!isDeepStrictEqual(locations, key.loc ?? [])) throw new IdentityConflictError();
+  }
+}
+
 /** Match a path string only to the exact string representation of a stored number. */
 function pathValueMatches(requested: unknown, stored: unknown): boolean {
   return isDeepStrictEqual(requested, stored) ||
