@@ -1,11 +1,11 @@
 import { AllOptions, ComKey, Item, ItemQuery, LocKeyArray, PriKey } from '@fjell/types';
 import * as Library from '@fjell/lib';
-import { Definition } from './Definition';
-import { PathBuilder } from './PathBuilder';
-import { FileProcessor } from './FileProcessor';
-import { DirectoryManager } from './DirectoryManager';
-import * as ops from './ops';
-import FSLogger from './logger';
+import { Definition } from './Definition.js';
+import { PathBuilder } from './PathBuilder.js';
+import { FileProcessor } from './FileProcessor.js';
+import { DirectoryManager } from './DirectoryManager.js';
+import * as ops from './ops/index.js';
+import FSLogger from './logger.js';
 import { Registry } from '@fjell/lib';
 
 const logger = FSLogger.get('Operations');

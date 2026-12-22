@@ -1,5 +1,5 @@
 import { Coordinate, Item } from '@fjell/types';
-import FSLogger from './logger';
+import FSLogger from './logger.js';
 
 const logger = FSLogger.get('FileProcessor');
 
