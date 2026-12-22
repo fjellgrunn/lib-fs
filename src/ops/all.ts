@@ -49,8 +49,8 @@ export async function all<
     
     logger.default('Directory path', { directoryPath, locations });
 
-    // List all JSON files in directory
-    const files = await directoryManager.listFiles(directoryPath, '.json');
+    // Match the configured storage suffix; extensionless keys may contain dots.
+    const files = await directoryManager.listFiles(directoryPath, pathBuilder.getStorageExtension());
     logger.default('Found files', { count: files.length });
 
     // Read and deserialize all files in parallel

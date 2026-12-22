@@ -34,6 +34,11 @@ export class PathBuilder {
     this.useJsonExtension = config.useJsonExtension ?? true;
   }
 
+  /** The filename suffix used for item storage, if configured. */
+  getStorageExtension(): string | undefined {
+    return this.useJsonExtension ? '.json' : undefined;
+  }
+
   /**
    * Build absolute file path for an item
    * Example: /data/myapp/user/uuid-123.json
