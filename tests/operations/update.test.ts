@@ -203,6 +203,42 @@ describe('update operation', () => {
     expect(updated.name).toBe('Updated');
   });
 
+  it.each(['deep', 'shallow', 'replace'] as const)('preserves path identity on %s legacy updates', async (mergeStrategy) => {
+    const key = { kt: 'test' as const, pk: 'legacy' };
+    const file = pathBuilder.buildPath(key);
+    await directoryManager.ensureNestedDirectories(file);
+    await fs.writeFile(file, JSON.stringify({ ...key, name: 'before' }));
+    const result = await update<TestItem, 'test'>(key, { kt: 'other', pk: 'other', name: 'after' } as any,
+      { mergeStrategy } as any, pathBuilder, fileProcessor, directoryManager, coordinate, options);
+    expect(result).toMatchObject({ ...key, key, name: 'after' });
+    expect(JSON.parse(await fs.readFile(file, 'utf8'))).toMatchObject({ ...key, key, name: 'after' });
+  });
+
+  it.each([
+    { key: { kt: 'test', pk: 'other' } },
+    { loc: [{ kt: 'parent', lk: 'other' }] },
+  ])('rejects conflicting update identity without writing: %o', async (conflict) => {
+    const key = { kt: 'test' as const, pk: 'legacy' };
+    const file = pathBuilder.buildPath(key);
+    const bytes = JSON.stringify({ ...key, name: 'before' }, null, 2);
+    await directoryManager.ensureNestedDirectories(file);
+    await fs.writeFile(file, bytes);
+    await expect(update<TestItem, 'test'>(key, conflict as any, undefined, pathBuilder, fileProcessor,
+      directoryManager, coordinate, options)).rejects.toThrow('identity conflicts');
+    expect(await fs.readFile(file, 'utf8')).toBe(bytes);
+  });
+
+  it('rejects conflicting stored identity without writing', async () => {
+    const key = { kt: 'test' as const, pk: 'legacy' };
+    const file = pathBuilder.buildPath(key);
+    const bytes = JSON.stringify({ kt: 'test', pk: 'wrong', name: 'before' }, null, 2);
+    await directoryManager.ensureNestedDirectories(file);
+    await fs.writeFile(file, bytes);
+    await expect(update<TestItem, 'test'>(key, { name: 'after' }, undefined, pathBuilder, fileProcessor,
+      directoryManager, coordinate, options)).rejects.toThrow('identity conflicts');
+    expect(await fs.readFile(file, 'utf8')).toBe(bytes);
+  });
+
   it('should handle replace flag in CoreUpdateOptions (line 78 branch)', async () => {
     const item = await create<TestItem, 'test'>(
       { pk: 'test-6', name: 'Original', nested: { value: 'v1', other: 'o1' } },

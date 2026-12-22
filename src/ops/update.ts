@@ -58,7 +58,10 @@ export async function update<
   logger.default('update', { key, item, updateOptions });
 
   try {
-    assertIdentity(item, key);
+    // Legacy updates treated top-level kt/pk as path-authoritative. Keep that
+    // compatibility without accepting conflicting nested key or parent identity.
+    const { kt: _legacyKt, pk: _legacyPk, ...updateData } = item as any;
+    assertIdentity(updateData, key);
     // Get existing item
     const existing = await get<V, S, L1, L2, L3, L4, L5>(
       key,
@@ -97,7 +100,7 @@ export async function update<
     switch (mergeStrategy) {
       case 'deep':
         // Deep merge - recursively merge nested objects
-        updatedItem = deepmerge(existing, item, {
+        updatedItem = deepmerge(existing, updateData, {
           // Don't merge arrays, replace them
           arrayMerge: (destinationArray, sourceArray) => sourceArray
         }) as V;
@@ -107,14 +110,14 @@ export async function update<
         // Shallow merge - top-level only
         updatedItem = {
           ...existing,
-          ...item
+          ...updateData
         } as V;
         break;
 
       case 'replace':
         // Replace - use new data but preserve key fields
         updatedItem = {
-          ...item,
+          ...updateData,
           kt: key.kt,
           pk: key.pk,
           ...('loc' in key ? { loc: key.loc } : {})
