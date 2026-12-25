@@ -1,5 +1,10 @@
 # Changelog
 
+## [5.0.1]
+
+### Fixed
+- Restrict filesystem logs to operation and outcome messages; preserve errors returned to callers.
+
 ## [4.4.0-dev.0] - 2025-01-XX
 
 ### Added
