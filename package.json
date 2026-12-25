@@ -34,10 +34,10 @@
     "prepublishOnly": "npm run clean && npm run build"
   },
   "dependencies": {
-    "@fjell/core": "5.0.1",
-    "@fjell/lib": "5.0.2",
+    "@fjell/core": "5.0.2",
+    "@fjell/lib": "5.0.3",
     "@fjell/logging": "5.0.1",
-    "@fjell/registry": "5.0.1",
+    "@fjell/registry": "5.0.2",
     "@fjell/types": "5.0.0",
     "deepmerge": "^4.3.1",
     "uuid": "^13.0.2"
