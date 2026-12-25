@@ -6,6 +6,16 @@
 
 > Persist Items as files. Create entry `0` twice under one parent, then under another. Only the second write under the first parent should fail.
 
+## Will a repeated create overwrite shirt 7?
+
+**[@fjell/lib-fs@5.0.1](https://github.com/fjellgrunn/lib-fs/tree/0a0c2c0aad95726b12854fa537a1c7c0599caab7) · Node.js 22 + 24**
+
+The second create failed. Registration 0 still wears shirt 7.
+
+[Run the example](guide/usage.md) · [View source](https://github.com/fjellgrunn/example-node/blob/a67a9797ed28874a4d0cb6c7c2512ea2673ae076/examples/lib-fs.mts) · [Agent playbook](guide/playbooks.md) · [When to use it](guide/index.md)
+
+The duplicate emits expected error diagnostics. One local filesystem does not establish behavior on a network mount.
+
 Filesystem persistence library for Fjell framework.
 
 ## Status

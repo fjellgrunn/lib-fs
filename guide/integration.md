@@ -1,32 +1,26 @@
-# Integration Guide
+# Connecting @fjell/lib-fs
 
-Guide for integrating `@fjell/lib-fs` into larger Fjell-based systems.
+Use the verified tag for reproduction. Recheck the version in `package.json` before applying this to a newer checkout.
 
-## Where It Fits
+## Where it fits
 
-Filesystem-backed Fjell library implementation for local persistence and testing.
+Store small, inspectable Item files in an application-owned directory with create-only handling. Test locking and rename semantics on the target filesystem. TypeScript and native layouts differ. Import old trees explicitly.
 
-## Recommended Integration Pattern
+The [example](usage.md) makes one point observable. A temporary directory holds registration zero under Harbor’s 2026 season. The second create has a different shirt. The native EEXIST cause is checked and the original key and shirt are read back. The duplicate emits expected error diagnostics. One local filesystem does not establish behavior on a network mount.
 
-- Use this adapter for integration tests and offline development environments
-- Keep path conventions aligned with coordinate/item-type conventions from core types
-- Promote to lib-sequelize, lib-firestore, or lib-gcs in production as needed
+## Two connections to consider
 
-## System Composition Checklist
+| Neighbor | How the application uses it |
+| --- | --- |
+| [@fjell/lib](https://getfjell.com/lib.html?language=typescript) | Apply application rules before the write. Give a rejected create a distinct outcome. |
+| [@fjell/lib-gcs](https://getfjell.com/lib-gcs.html?language=typescript) | Moving to objects needs a separate path and generation test. A local filename alone cannot establish the remote key. |
 
-- Define package boundaries: schema/types, transport, operations, adapters, and UI.
-- Keep contracts stable by sharing @fjell/types interfaces where applicable.
-- Centralize retries/timeouts/logging around infrastructure-facing operations.
-- Validate inputs at API boundaries before invoking persistence or provider layers.
-- Add contract and integration tests for every generated workflow.
+These are design choices. The actual direct Fjell relationships in the [release manifest](https://github.com/fjellgrunn/lib-fs/blob/0a0c2c0aad95726b12854fa537a1c7c0599caab7/package.json) are listed below.
 
-## Cross-Library Pairings
+[@fjell/core](https://getfjell.com/core.html?language=typescript), [@fjell/lib](https://getfjell.com/lib.html?language=typescript), [@fjell/logging](https://getfjell.com/logging.html?language=typescript), [@fjell/registry](https://getfjell.com/registry.html?language=typescript), [@fjell/types](https://getfjell.com/types.html?language=typescript).
 
-- Pair with @fjell/types for shared contracts.
-- Pair with @fjell/validation for input and schema checks.
-- Pair with @fjell/logging for observability in integration flows.
-- Pair with storage/router/provider packages based on your runtime architecture.
+## Try the boundary in your application
 
-## Integration Example Shape
+Create a temporary tree. Repeat a create, then reopen and verify the first body. Check IDs under two different parents.
 
-Use this package behind an application service layer that exposes stable domain methods. Generated code should call those service methods, not raw infrastructure primitives, unless your architecture intentionally keeps infrastructure at the edge.
+Check an outcome and its side effects separately. Keep the authorization decision with the application. [Read the related chapters](https://getfjell.com/books.html#route-create) or [run the focused checks](playbooks.md).
