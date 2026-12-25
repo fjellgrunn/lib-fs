@@ -4,6 +4,7 @@
 
 ### Fixed
 - Restrict filesystem logs to operation and outcome messages; preserve errors returned to callers.
+- Align with the shared wrapper logging fix in `@fjell/lib` 5.0.2 and stable Core, Logging and Registry 5.0.1 dependencies; Types remains at 5.0.0.
 
 ## [4.4.0-dev.0] - 2025-01-XX
 
