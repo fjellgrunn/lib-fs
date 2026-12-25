@@ -27,13 +27,13 @@ export async function get<
   options: Options<V, S, L1, L2, L3, L4, L5>,
   strict = false
 ): Promise<V | null> {
-  logger.default('get', { key });
+  logger.default('get');
 
   try {
     assertKey(key, coordinate.kta);
     // Build the file path
     const path = pathBuilder.buildPath(key);
-    logger.default('Built path', { path });
+    logger.default('Built path');
 
     // Preserve the historical public access check; mutations use strict reads.
     if (!strict) {
@@ -50,20 +50,20 @@ export async function get<
       if (strict && error?.code === 'ENOENT') return null;
       throw error;
     }
-    logger.default('Read file', { size: content.length });
+    logger.default('Read file');
 
     // Deserialize
     const item = fileProcessor.deserialize<V>(content, coordinate as any);
     
     if (!item) {
-      logger.error('Failed to deserialize item', { path });
+      logger.error('Failed to deserialize item');
       if (!strict) return null;
       throw new Error(`Failed to deserialize filesystem item at ${path}`);
     }
 
     return withStoredIdentity(item, key, coordinate.kta);
   } catch (error) {
-    logger.error('Error getting item', { key, error });
+    logger.error('Error getting item');
     throw error;
   }
 }

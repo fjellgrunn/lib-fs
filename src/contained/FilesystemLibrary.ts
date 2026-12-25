@@ -18,7 +18,7 @@ export function createContainedFilesystemLibrary<
   globalDirectory: string,
   options?: Partial<Library.Options<V, S, L1>>
 ): FilesystemLibrary<V, S, L1> {
-  logger.default('createContainedFilesystemLibrary', { kta, directories, globalDirectory });
+  logger.default('createContainedFilesystemLibrary');
 
   return createFilesystemLibrary<V, S, L1>(
     kta as any,

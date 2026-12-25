@@ -55,7 +55,7 @@ export async function update<
   coordinate: Coordinate<S, L1, L2, L3, L4, L5>,
   fsOptions: Options<V, S, L1, L2, L3, L4, L5>
 ): Promise<V> {
-  logger.default('update', { key, item, updateOptions });
+  logger.default('update');
 
   try {
     // Legacy updates treated top-level kt/pk as path-authoritative. Keep that
@@ -77,13 +77,7 @@ export async function update<
     );
 
     if (!existing) {
-      logger.error('Item not found for update', {
-        component: 'lib-fs',
-        operation: 'update',
-        key: JSON.stringify(key),
-        suggestion: 'Verify the item exists before updating. Use get() to check, or use upsert() to create if missing.',
-        coordinate: JSON.stringify(coordinate)
-      });
+      logger.error('Item not found for update');
       throw new Error(`Item not found for update: ${key.kt}/${key.pk}`);
     }
 
@@ -96,12 +90,7 @@ export async function update<
     
     // Log warning if replace mode is used
     if (updateOptions && 'replace' in updateOptions && updateOptions.replace) {
-      logger.warning('⚠️  [LIB-FS] FULL FILE REPLACEMENT MODE', {
-        key: { kt: key.kt, pk: key.pk },
-        fieldsBeingSet: Object.keys(item),
-        warning: 'All fields not included in update will be DELETED!',
-        reason: 'UpdateOptions.replace = true was specified'
-      });
+      logger.warning('Update uses full file replacement');
     }
     let updatedItem: V;
 
@@ -141,7 +130,7 @@ export async function update<
 
     // Serialize updated item
     const content = fileProcessor.serialize(updatedItem);
-    logger.default('Serialized updated item', { size: content.length });
+    logger.default('Serialized updated item');
 
     // Build path
     const path = pathBuilder.buildPath(key);
@@ -152,10 +141,10 @@ export async function update<
       mode: fsOptions.fileMode || 0o644
     });
 
-    logger.default('Updated item', { path });
+    logger.default('Updated item');
     return updatedItem;
   } catch (error) {
-    logger.error('Error updating item', { key, error });
+    logger.error('Error updating item');
     throw error;
   }
 }

@@ -38,7 +38,7 @@ export function createDefinition<
   globalDirectory: string,
   libOptions: Library.Options<V, S, L1, L2, L3, L4, L5>
 ): Definition<V, S, L1, L2, L3, L4, L5> {
-  logger.info('Creating definition', { kta, globalDirectory, directoryPaths });
+  logger.info('Creating definition');
 
   // Validate globalDirectory is provided
   if (!globalDirectory) {
@@ -77,7 +77,7 @@ export function createDefinition<
     },
   };
 
-  logger.debug('Definition created', { coordinate, absoluteGlobalDirectory });
+  logger.debug('Definition created');
 
   // Store kta as string array for PathBuilder
   const ktaStrings = Array.isArray(kta) ? kta.map(String) : [String(kta)];

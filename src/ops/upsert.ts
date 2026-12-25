@@ -34,7 +34,7 @@ export async function upsert<
   coordinate: Coordinate<S, L1, L2, L3, L4, L5>,
   fsOptions: Options<V, S, L1, L2, L3, L4, L5>
 ): Promise<V> {
-  logger.default('upsert', { key, item, locations, updateOptions });
+  logger.default('upsert');
 
   assertUpsertIdentity(key, item, locations, coordinate.kta);
 
@@ -45,7 +45,7 @@ export async function upsert<
 
   if (existing) {
     // Item exists - update with provided merge strategy
-    logger.default('Item exists, updating', { key });
+    logger.default('Item exists, updating');
     return await update<V, S, L1, L2, L3, L4, L5>(
       key,
       item,
@@ -58,7 +58,7 @@ export async function upsert<
     );
   } else {
     // Item doesn't exist - create (options are ignored for creation)
-    logger.default('Item does not exist, creating', { key });
+    logger.default('Item does not exist, creating');
     const createOptions: CreateOptions<S, L1, L2, L3, L4, L5> = {
       key,
       locations

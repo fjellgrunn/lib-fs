@@ -22,10 +22,10 @@ export class DirectoryManager {
   async ensureDirectory(dirPath: string): Promise<void> {
     try {
       await fs.access(dirPath, fs.constants.F_OK);
-      logger.debug('Directory exists', { dirPath });
+      logger.debug('Directory exists');
     } catch {
       // Directory doesn't exist, create it
-      logger.info('Creating directory', { dirPath });
+      logger.info('Creating directory');
       await fs.mkdir(dirPath, {
         recursive: true,
         mode: this.directoryMode
@@ -52,7 +52,7 @@ export class DirectoryManager {
     try {
       const exists = await this.directoryExists(dirPath);
       if (!exists) {
-        logger.debug('Directory does not exist', { dirPath });
+        logger.debug('Directory does not exist');
         return [];
       }
 
@@ -66,8 +66,8 @@ export class DirectoryManager {
       }
 
       return files;
-    } catch (error) {
-      logger.error('Failed to list files', { dirPath, error });
+    } catch {
+      logger.error('Failed to list files');
       return [];
     }
   }
@@ -99,8 +99,8 @@ export class DirectoryManager {
       }
 
       return files;
-    } catch (error) {
-      logger.error('Failed to list files recursively', { dirPath, error });
+    } catch {
+      logger.error('Failed to list files recursively');
       return [];
     }
   }
