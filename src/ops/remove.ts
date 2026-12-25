@@ -26,7 +26,7 @@ export async function remove<
   coordinate: Coordinate<S, L1, L2, L3, L4, L5>,
   options: Options<V, S, L1, L2, L3, L4, L5>
 ): Promise<V | void> {
-  logger.default('remove', { key });
+  logger.default('remove');
 
   try {
     // Get existing item first (to return it)
@@ -46,23 +46,23 @@ export async function remove<
 
     // Delete file
     await fs.unlink(path);
-    logger.default('Deleted item', { path });
+    logger.default('Deleted item');
 
     // Optionally delete associated files directory
     if (options.files && existing) {
       try {
         const filesDir = pathBuilder.buildFilesDirectory(key);
         await fs.rm(filesDir, { recursive: true, force: true });
-        logger.default('Deleted files directory', { filesDir });
-      } catch (error) {
+        logger.default('Deleted files directory');
+      } catch {
         // Don't fail if files directory doesn't exist or can't be deleted
-        logger.debug('Could not delete files directory', { error });
+        logger.debug('Could not delete files directory');
       }
     }
 
     return existing ?? (void 0 as void);
   } catch (error) {
-    logger.error('Error removing item', { key, error });
+    logger.error('Error removing item');
     throw error;
   }
 }

@@ -29,7 +29,7 @@ export function createPrimaryFilesystemLibrary<
   config: FilesystemLibraryFactoryConfig,
   libOptions?: Partial<Library.Options<V, S>>
 ): FilesystemLibrary<V, S> {
-  logger.default('createPrimaryFilesystemLibrary', { keyType, directoryPath, config });
+  logger.default('createPrimaryFilesystemLibrary');
 
   const kta = [keyType] as ItemTypeArray<S>;
   const directoryPaths = [directoryPath];
@@ -66,12 +66,7 @@ export function createContainedFilesystemLibrary<
   config: FilesystemLibraryFactoryConfig,
   libOptions?: Partial<Library.Options<V, S, L1>>
 ): FilesystemLibrary<V, S, L1> {
-  logger.default('createContainedFilesystemLibrary', {
-    keyType,
-    parentKeyType,
-    directoryPaths,
-    config
-  });
+  logger.default('createContainedFilesystemLibrary');
 
   const kta = [keyType, parentKeyType] as ItemTypeArray<S, L1>;
 
@@ -108,12 +103,7 @@ export function createContainedFilesystemLibrary2<
   config: FilesystemLibraryFactoryConfig,
   libOptions?: Partial<Library.Options<V, S, L1, L2>>
 ): FilesystemLibrary<V, S, L1, L2> {
-  logger.default('createContainedFilesystemLibrary2', {
-    keyType,
-    parentKeyTypes,
-    directoryPaths,
-    config
-  });
+  logger.default('createContainedFilesystemLibrary2');
 
   const kta = [keyType, ...parentKeyTypes] as ItemTypeArray<S, L1, L2>;
 

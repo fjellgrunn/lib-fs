@@ -46,10 +46,7 @@ export function createFilesystemLibraryFromComponents<
   operations: Library.Operations<V, S, L1, L2, L3, L4, L5>,
   options: Options<V, S, L1, L2, L3, L4, L5>
 ): FilesystemLibrary<V, S, L1, L2, L3, L4, L5> {
-  logger.default('createFilesystemLibraryFromComponents', {
-    coordinate,
-    globalDirectory
-  });
+  logger.default('createFilesystemLibraryFromComponents');
 
   return {
     registry,
@@ -79,7 +76,7 @@ export function createFilesystemLibrary<
   scopes?: string[] | null,
   registry?: Registry
 ): FilesystemLibrary<V, S, L1, L2, L3, L4, L5> {
-  logger.default('createFilesystemLibrary', { kta, directoryPaths, globalDirectory, scopes });
+  logger.default('createFilesystemLibrary');
 
   // Convert nulls to defaults
   const finalScopes = scopes || [];

@@ -29,7 +29,7 @@ export async function all<
   coordinate: Coordinate<S, L1, L2, L3, L4, L5>,
   allOptions?: AllOptions
 ): Promise<AllOperationResult<V>> {
-  logger.default('all', { query, locations, allOptions });
+  logger.default('all');
 
   try {
     assertLocations(locations, coordinate.kta);
@@ -48,11 +48,11 @@ export async function all<
       directoryPath = pathBuilder.buildDirectory(coordinate.kta[0], 0);
     }
     
-    logger.default('Directory path', { directoryPath, locations });
+    logger.default('Directory path');
 
     // Match the configured storage suffix; extensionless keys may contain dots.
     const files = await directoryManager.listFiles(directoryPath, pathBuilder.getStorageExtension());
-    logger.default('Found files', { count: files.length });
+    logger.default('Found files');
 
     // Read and deserialize all files in parallel
     const itemPromises = files.map(async (filePath) => {
@@ -65,14 +65,14 @@ export async function all<
         return withStoredIdentity(item, key, coordinate.kta);
       } catch (error) {
         if (error instanceof IdentityConflictError) throw error;
-        logger.error('Failed to read/deserialize file', { filePath, error });
+        logger.error('Failed to read/deserialize file');
         return null;
       }
     });
 
     const allItems = await Promise.all(itemPromises);
     const items = allItems.filter((item) => item !== null) as V[];
-    logger.default('Deserialized items', { count: items.length });
+    logger.default('Deserialized items');
 
     // Apply query filters if provided (but NOT pagination yet)
     let filtered = items;
@@ -96,7 +96,7 @@ export async function all<
     const effectiveLimit = allOptions?.limit ?? query?.limit;
     const effectiveOffset = allOptions?.offset ?? query?.offset ?? 0;
 
-    logger.default('Pagination', { total, effectiveLimit, effectiveOffset });
+    logger.default('Pagination');
 
     // Apply pagination
     let result = filtered;
@@ -111,7 +111,7 @@ export async function all<
       result = result.slice(0, effectiveLimit);
     }
 
-    logger.default('Returning items', { count: result.length, total });
+    logger.default('Returning items');
 
     // Return AllOperationResult with items and metadata
     return {
@@ -125,7 +125,7 @@ export async function all<
       }
     };
   } catch (error) {
-    logger.error('Error getting all items', { error });
+    logger.error('Error getting all items');
     // If directory doesn't exist, return empty result
     if ((error as any).code === 'ENOENT') {
       logger.default('Directory does not exist, returning empty result');

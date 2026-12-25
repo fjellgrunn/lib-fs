@@ -17,7 +17,7 @@ export function createPrimaryFilesystemLibrary<
   globalDirectory: string,
   options?: Partial<Library.Options<V, S>>
 ): FilesystemLibrary<V, S> {
-  logger.default('createPrimaryFilesystemLibrary', { keyType, directory, globalDirectory });
+  logger.default('createPrimaryFilesystemLibrary');
 
   return createFilesystemLibrary<V, S>(
     [keyType],

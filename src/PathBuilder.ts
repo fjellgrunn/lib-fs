@@ -182,10 +182,10 @@ export class PathBuilder {
         return { kt: kt as any, pk: lastPart, loc: locations as any };
       }
 
-      logger.warning('parsePathToKey could not parse path structure', { filePath, parts });
+      logger.warning('parsePathToKey could not parse path structure');
       return null;
-    } catch (error) {
-      logger.error('Failed to parse path to key', { filePath, error });
+    } catch {
+      logger.error('Failed to parse path to key');
       return null;
     }
   }
@@ -199,8 +199,8 @@ export class PathBuilder {
       return entries
         .filter((entry) => entry.isDirectory())
         .map((entry) => path.join(dirPath, entry.name));
-    } catch (error) {
-      logger.error('Failed to get subdirectories', { dirPath, error });
+    } catch {
+      logger.error('Failed to get subdirectories');
       return [];
     }
   }
@@ -269,8 +269,8 @@ export class PathBuilder {
       }
 
       return locations;
-    } catch (error) {
-      logger.error('Failed to parse locations from path', { filePath, error });
+    } catch {
+      logger.error('Failed to parse locations from path');
       return [];
     }
   }

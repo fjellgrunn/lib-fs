@@ -20,15 +20,7 @@ export class FileProcessor {
       }
       return JSON.stringify(item);
     } catch (error: any) {
-      logger.error('Failed to serialize item for filesystem storage', {
-        component: 'lib-fs',
-        subcomponent: 'FileProcessor',
-        operation: 'serialize',
-        item: item ? `${item.kt}/${item.pk}` : 'undefined',
-        errorType: error?.constructor?.name,
-        errorMessage: error?.message,
-        suggestion: 'Check for circular references, non-serializable values (functions, symbols), or BigInt values in item data'
-      });
+      logger.error('Failed to serialize item for filesystem storage');
       throw new Error(
         `Failed to serialize item for filesystem storage: ${error?.message || error}. ` +
         `Item: ${item ? `${item.kt}/${item.pk}` : 'undefined'}. ` +
@@ -50,13 +42,13 @@ export class FileProcessor {
       
       // Basic validation
       if (!this.validateItemStructure(item)) {
-        logger.warning('Invalid item structure', { item });
+        logger.warning('Invalid item structure');
         return null;
       }
 
       return item;
-    } catch (error) {
-      logger.error('Failed to deserialize item', { content, error });
+    } catch {
+      logger.error('Failed to deserialize item');
       return null;
     }
   }
@@ -71,13 +63,13 @@ export class FileProcessor {
     }
 
     if (!item.kt || typeof item.kt !== 'string') {
-      logger.warning('Item missing or invalid kt', { item });
+      logger.warning('Item missing or invalid kt');
       return false;
     }
 
     if ((typeof item.pk !== 'string' || item.pk.length === 0) &&
       (typeof item.pk !== 'number' || !Number.isFinite(item.pk))) {
-      logger.warning('Item missing or invalid pk', { item });
+      logger.warning('Item missing or invalid pk');
       return false;
     }
 

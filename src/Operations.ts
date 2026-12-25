@@ -26,10 +26,7 @@ export const createOperations = <
     definition: Definition<V, S, L1, L2, L3, L4, L5>,
     _registry?: Registry
   ): Library.Operations<V, S, L1, L2, L3, L4, L5> => {
-  logger.default('createOperations', {
-    globalDirectory: definition.globalDirectory,
-    coordinate: definition.coordinate
-  });
+  logger.default('createOperations');
 
   // Create PathBuilder, FileProcessor, and DirectoryManager instances
   const pathBuilder = new PathBuilder({
@@ -157,16 +154,7 @@ export const createOperations = <
     find: async (finder: string, params: any = {}, locations?: any, findOptions?: any) => {
       if (!options.finders || !options.finders[finder]) {
         const availableFinders = options.finders ? Object.keys(options.finders) : [];
-        logger.error('Finder not found', {
-          component: 'lib-fs',
-          operation: 'find',
-          requestedFinder: finder,
-          availableFinders,
-          suggestion: availableFinders.length > 0
-            ? `Use one of: ${availableFinders.join(', ')}`
-            : 'Define finders in your library options',
-          coordinate: JSON.stringify(definition.coordinate)
-        });
+        logger.error('find: finder not found');
         throw new Error(
           `Finder '${finder}' not found. ` +
           (availableFinders.length > 0
@@ -184,16 +172,7 @@ export const createOperations = <
     findOne: async (finder: string, params: any = {}, locations?: any) => {
       if (!options.finders || !options.finders[finder]) {
         const availableFinders = options.finders ? Object.keys(options.finders) : [];
-        logger.error('Finder not found', {
-          component: 'lib-fs',
-          operation: 'findOne',
-          requestedFinder: finder,
-          availableFinders,
-          suggestion: availableFinders.length > 0
-            ? `Use one of: ${availableFinders.join(', ')}`
-            : 'Define finders in your library options',
-          coordinate: JSON.stringify(definition.coordinate)
-        });
+        logger.error('findOne: finder not found');
         throw new Error(
           `Finder '${finder}' not found. ` +
           (availableFinders.length > 0

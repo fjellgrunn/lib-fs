@@ -43,7 +43,7 @@ export async function create<
   coordinate: Coordinate<S, L1, L2, L3, L4, L5>,
   fsOptions: Options<V, S, L1, L2, L3, L4, L5>
 ): Promise<V> {
-  logger.default('create', { item, createOptions });
+  logger.default('create');
 
   try {
     assertCreateIdentity(item, createOptions, coordinate.kta);
@@ -80,11 +80,11 @@ export async function create<
 
     // Serialize item
     const content = fileProcessor.serialize(fullItem);
-    logger.default('Serialized item', { size: content.length });
+    logger.default('Serialized item');
 
     // Build path
     const path = pathBuilder.buildPath(key);
-    logger.default('Built path', { path });
+    logger.default('Built path');
 
     // Ensure parent directory exists
     if (fsOptions.autoCreateDirectories) {
@@ -98,10 +98,10 @@ export async function create<
       flag: 'wx'
     });
 
-    logger.default('Created item', { path });
+    logger.default('Created item');
     return fullItem;
   } catch (error) {
-    logger.error('Error creating item', { item, error });
+    logger.error('Error creating item');
     throw error;
   }
 }

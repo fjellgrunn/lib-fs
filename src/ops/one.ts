@@ -26,7 +26,7 @@ export async function one<
   directoryManager: DirectoryManager,
   coordinate: Coordinate<S, L1, L2, L3, L4, L5>
 ): Promise<V | null> {
-  logger.default('one', { query, locations });
+  logger.default('one');
 
   try {
     // Use all() with limit: 1 via allOptions
@@ -42,7 +42,7 @@ export async function one<
 
     return result.items.length > 0 ? result.items[0] : null;
   } catch (error) {
-    logger.error('Error getting one item', { error });
+    logger.error('Error getting one item');
     throw error;
   }
 }
