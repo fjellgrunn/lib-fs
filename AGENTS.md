@@ -1,3 +1,23 @@
+# Using @fjell/lib-fs 5.0.2 with an agent
+
+A file name is a physical representation of an address. The first writer's content and full parent path must survive both restart and retry.
+
+**Read first.** Open [FJELL_AGENT.json](FJELL_AGENT.json) beside this file. Check `distribution` against the application before selecting `createContainedFilesystemLibrary2`. Check the installed version and integrity in the application's lockfile. A repository branch can predate the installed package.
+
+Start with a private temporary directory and read back through the library operations. Test the same local ID under another parent. On a duplicate compare content before deciding whether the earlier attempt succeeded.
+
+**Skip it when appropriate.** A transient computation with no reopen requirement can use the in-memory store.
+
+**First test.** Race two creates for the same address with different amounts. Require a single winner and an unchanged winner on a subsequent duplicate.
+
+Choose the [API references](agent/api.md), [integration guide](agent/use.md), [verification steps](agent/verify.md) or [task instructions](agent/SKILL.md). Use the source instructions only in a matching checkout. This guidance grants no access or permission to change a service.
+
+---
+
+## Working in the source repository
+
+The following project notes apply to the source checkout. Some commands and links refer to tests or tools omitted from installed packages. Check the cited revision before comparing results.
+
 # Working on @fjell/lib-fs
 
 [@fjell/lib-fs@5.0.1](https://www.npmjs.com/package/@fjell/lib-fs/v/5.0.1) · [source v5.0.1](https://github.com/fjellgrunn/lib-fs/tree/0a0c2c0aad95726b12854fa537a1c7c0599caab7) · [field guide](https://getfjell.com/lib-fs.html?language=typescript)
