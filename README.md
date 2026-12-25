@@ -1,4 +1,10 @@
+[![Fjell File System · TypeScript. Store Items in files.](https://raw.githubusercontent.com/fjellgrunn/.github/852d51c72c2be6148576036a765d66b113c54f45/art/lib-fs.jpg)](https://getfjell.com/lib-fs.html?language=typescript)
+
+[Field guide](https://getfjell.com/lib-fs.html?language=typescript) · [Diagram](https://getfjell.com/diagrams.html?language=typescript#flow-lib-fs) · [Connections](https://getfjell.com/architecture.html?language=typescript#part-lib-fs) · [For agents](https://getfjell.com/agents.html)
+
 # @fjell/lib-fs
+
+> Persist Items as files. Create entry `0` twice under one parent, then under another. Only the second write under the first parent should fail.
 
 Filesystem persistence library for Fjell framework.
 
@@ -57,7 +63,7 @@ const user = await userLib.operations.create({
 // File stored at: ./data/users/{uuid}.json
 ```
 
-## Create and upsert migration (5.0 candidate)
+## Create and upsert migration (Fjell 5)
 
 `create` is create-only: an existing identity is not overwritten. A duplicate
 fails instead of silently replacing the existing file, including when two
