@@ -1,4 +1,4 @@
-# Using @fjell/lib-fs 5.0.2 with an agent
+# Using @fjell/lib-fs 5.1.0 with an agent
 
 A file name is a physical representation of an address. The first writer's content and full parent path must survive both restart and retry.
 
@@ -43,3 +43,7 @@ Run write checks inside a new temporary directory. Reopen it with a fresh reader
 Create a temporary tree. Repeat a create, then reopen and verify the first body. Check IDs under two different parents.
 
 Include the failing assertion, the smallest change, the passing check and what remains unverified. Keep synthetic fixtures separate from customer data. If you only read the [machine-readable decision](https://getfjell.com/agents/lib-fs.json), label the result as a proposal.
+
+## Decision storage
+
+Use the [decision store guide](DECISIONS.md) for this release. Exercise the component contract and the cross-store checks with disposable data. The application owns the scope and the complete record history.

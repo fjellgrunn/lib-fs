@@ -4,11 +4,13 @@
 
 # @fjell/lib-fs
 
+**Release 5.1.0** · [Store Decisions in local files](DECISIONS.md) with `@fjell/lib-fs/decisions`.
+
 > Persist Items as files. Create entry `0` twice under one parent, then under another. Only the second write under the first parent should fail.
 
 ## Will a repeated create overwrite shirt 7?
 
-**[@fjell/lib-fs@5.0.1](https://github.com/fjellgrunn/lib-fs/tree/0a0c2c0aad95726b12854fa537a1c7c0599caab7) · Node.js 22 + 24**
+**[@fjell/lib-fs@5.1.0](https://github.com/fjellgrunn/lib-fs/releases/tag/v5.1.0) · Node.js 22 + 24**
 
 The second create failed. Registration 0 still wears shirt 7.
 
