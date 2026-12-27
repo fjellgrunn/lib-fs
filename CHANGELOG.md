@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.1.0] - 2026-12-27
+
+### Added
+
+- Add `@fjell/lib-fs/decisions` as an opt-in entry point. Publish complete decision revisions using synced files and read historical editions. Existing Item APIs remain unchanged.
+
 ## [5.0.1]
 
 ### Fixed

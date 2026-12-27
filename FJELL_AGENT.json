@@ -7,7 +7,7 @@
   "distribution": {
     "name": "@fjell/lib-fs",
     "channel": "npm",
-    "version": "5.0.2",
+    "version": "5.1.0",
     "entry": "AGENTS.md"
   },
   "decision": {
@@ -17,7 +17,8 @@
   },
   "integration": {
     "surface": [
-      "createContainedFilesystemLibrary2"
+      "createContainedFilesystemLibrary2",
+      "FilesystemDecisionStore"
     ],
     "approach": "Start with a private temporary directory and read back through the library operations. Test the same local ID under another parent. On a duplicate compare content before deciding whether the earlier attempt succeeded.",
     "discovery": "Look in the exact installed package directory selected by the consumer's lockfile. Multiple copies can coexist."
